@@ -1,1809 +1,3285 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NeuralSearch — AI/ML Knowledge Retrieval</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-/* ══════════════════════════════════════════════════════════════════
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="{{ url_for('static', path='favicon/favicon.png') }}" type="image/x-icon">
+  <title>NeuralSearch — AI/ML Knowledge Retrieval</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════════════════════════════
    CSS RESET & DESIGN TOKENS
 ══════════════════════════════════════════════════════════════════ */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --bg:#050508; --bg2:#0a0a10; --bg3:#0f0f18;
-  --surface:#13131f; --surface2:#1a1a28; --surface3:#222236;
-  --border:rgba(255,255,255,0.04); --border2:rgba(255,255,255,0.08); --border3:rgba(255,255,255,0.14);
-  --accent:#6366f1; --accent2:#8b5cf6; --accent3:#a78bfa;
-  --teal:#06b6d4; --teal2:#22d3ee; --teal3:#67e8f9;
-  --amber:#f59e0b; --amber2:#fbbf24;
-  --green:#10b981; --green2:#34d399;
-  --red:#ef4444; --pink:#ec4899; --orange:#f97316;
-  --text:#f8f8fc; --text2:#a5a5b8; --text3:#6e6e8a;
-  --radius:14px; --radius2:24px;
-  --font-display:'Plus Jakarta Sans',sans-serif;
-  --font-mono:'Space Mono',monospace;
-  --font-body:'Inter',sans-serif;
-  
-  /* Animation curves */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-html { scroll-behavior:smooth; }
-body { font-family:var(--font-body); background:var(--bg); color:var(--text); min-height:100vh; line-height:1.6; overflow-x:hidden; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-/* ── BG decorations ── */
-.bg-grid {
-  position:fixed; inset:0; pointer-events:none; z-index:0;
-  background-image: 
-    linear-gradient(rgba(99,102,241,0.025) 1px,transparent 1px), 
-    linear-gradient(90deg,rgba(99,102,241,0.025) 1px,transparent 1px);
-  background-size:80px 80px;
-  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-}
-.bg-gradient {
-  position:fixed; inset:0; pointer-events:none; z-index:0;
-  background: 
-    radial-gradient(ellipse 100% 50% at 20% -10%,rgba(99,102,241,0.15) 0%,transparent 60%),
-    radial-gradient(ellipse 80% 40% at 80% 110%,rgba(6,182,212,0.1) 0%,transparent 50%);
-}
-.app { position:relative; z-index:1; }
-.container { max-width:960px; margin:0 auto; padding:0 24px; }
+    :root {
+      --bg: #050508;
+      --bg2: #0a0a10;
+      --bg3: #0f0f18;
+      --surface: #13131f;
+      --surface2: #1a1a28;
+      --surface3: #222236;
+      --border: rgba(255, 255, 255, 0.04);
+      --border2: rgba(255, 255, 255, 0.08);
+      --border3: rgba(255, 255, 255, 0.14);
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --accent3: #a78bfa;
+      --teal: #06b6d4;
+      --teal2: #22d3ee;
+      --teal3: #67e8f9;
+      --amber: #f59e0b;
+      --amber2: #fbbf24;
+      --green: #10b981;
+      --green2: #34d399;
+      --red: #ef4444;
+      --pink: #ec4899;
+      --orange: #f97316;
+      --text: #f8f8fc;
+      --text2: #a5a5b8;
+      --text3: #6e6e8a;
+      --radius: 14px;
+      --radius2: 24px;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --font-body: 'Inter', sans-serif;
 
-/* ══════════════════════════════════════════════════════════════════
+      /* Animation curves */
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── BG decorations ── */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(99, 102, 241, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.025) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    }
+
+    .bg-gradient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 100% 50% at 20% -10%, rgba(99, 102, 241, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 40% at 80% 110%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
    TOP NAV
 ══════════════════════════════════════════════════════════════════ */
-.top-nav {
-  position:sticky; top:0; z-index:200;
-  background:rgba(5,5,8,0.85); backdrop-filter:blur(20px) saturate(180%);
-  border-bottom:1px solid var(--border);
-  transition:all 0.3s var(--ease-out-expo);
-}
-.top-nav.scrolled {
-  background:rgba(5,5,8,0.95);
-  border-bottom-color:var(--border2);
-}
-.top-nav-inner { max-width:960px; margin:0 auto; display:flex; align-items:center; height:64px; padding:0 24px; }
-.nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; margin-right:auto; cursor:pointer; transition:transform 0.2s var(--ease-spring); }
-.nav-logo:hover { transform:scale(1.02); }
-.nav-logo-icon { 
-  width:32px; height:32px; 
-  background:linear-gradient(135deg,var(--accent),var(--teal)); 
-  border-radius:10px; 
-  display:flex; align-items:center; justify-content:center; 
-  font-size:15px;
-  box-shadow:0 4px 20px rgba(99,102,241,0.3);
-  animation:glow-pulse 3s ease-in-out infinite;
-}
-@keyframes glow-pulse {
-  0%,100%{box-shadow:0 4px 20px rgba(99,102,241,0.3);}
-  50%{box-shadow:0 4px 30px rgba(99,102,241,0.5);}
-}
-.nav-logo-text { 
-  font-family:var(--font-display); 
-  font-size:18px; 
-  font-weight:700; 
-  background:linear-gradient(135deg,var(--text),var(--accent3)); 
-  -webkit-background-clip:text; 
-  -webkit-text-fill-color:transparent; 
-  background-clip:text; 
-  letter-spacing:-0.3px;
-}
-.nav-tab {
-  padding:0 20px; height:64px; display:flex; align-items:center; gap:8px;
-  font-size:13px; color:var(--text3); cursor:pointer; border:none; background:none;
-  font-family:var(--font-body); font-weight:500;
-  border-bottom:2px solid transparent; transition:all 0.3s var(--ease-out-expo);
-  position:relative;
-}
-.nav-tab::after {
-  content:''; position:absolute; bottom:0; left:50%; right:50%; height:2px;
-  background:linear-gradient(90deg,var(--accent),var(--teal));
-  transition:all 0.3s var(--ease-out-expo);
-}
-.nav-tab:hover { color:var(--text2); }
-.nav-tab:hover::after { left:20%; right:20%; }
-.nav-tab.active { color:var(--accent3); }
-.nav-tab.active::after { left:0; right:0; }
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(5, 5, 8, 0.85);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.3s var(--ease-out-expo);
+    }
 
-/* ── Page views ── */
-.page { display:none; opacity:0; transform:translateY(10px); transition:opacity 0.4s var(--ease-out-expo), transform 0.4s var(--ease-out-expo); }
-.page.active { display:block; opacity:1; transform:translateY(0); }
+    .top-nav.scrolled {
+      background: rgba(5, 5, 8, 0.95);
+      border-bottom-color: var(--border2);
+    }
 
-/* ══════════════════════════════════════════════════════════════════
+    .top-nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      height: 64px;
+      padding: 0 24px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      margin-right: auto;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring);
+    }
+
+    .nav-logo:hover {
+      transform: scale(1.02);
+    }
+
+    .nav-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes glow-pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+      }
+
+      50% {
+        box-shadow: 0 4px 30px rgba(99, 102, 241, 0.5);
+      }
+    }
+
+    .nav-logo-text {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--text), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-tab {
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text3);
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: var(--font-body);
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: all 0.3s var(--ease-out-expo);
+      position: relative;
+    }
+
+    .nav-tab::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      right: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      transition: all 0.3s var(--ease-out-expo);
+    }
+
+    .nav-tab:hover {
+      color: var(--text2);
+    }
+
+    .nav-tab:hover::after {
+      left: 20%;
+      right: 20%;
+    }
+
+    .nav-tab.active {
+      color: var(--accent3);
+    }
+
+    .nav-tab.active::after {
+      left: 0;
+      right: 0;
+    }
+
+    /* ── Page views ── */
+    .page {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s var(--ease-out-expo), transform 0.4s var(--ease-out-expo);
+    }
+
+    .page.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
    SEARCH PAGE
 ══════════════════════════════════════════════════════════════════ */
-.search-header { padding:48px 0 32px; text-align:center; }
-.logo-wrap { display:inline-flex; align-items:center; gap:12px; margin-bottom:12px; animation:fadeInUp 0.6s var(--ease-out-expo) backwards; }
-.logo-icon { 
-  width:48px; height:48px; 
-  background:linear-gradient(135deg,var(--accent),var(--teal)); 
-  border-radius:14px; 
-  display:flex; align-items:center; justify-content:center; 
-  font-size:22px;
-  box-shadow:0 8px 32px rgba(99,102,241,0.35);
-  animation:float 6s ease-in-out infinite;
-}
-@keyframes float {
-  0%,100%{transform:translateY(0);}
-  50%{transform:translateY(-5px);}
-}
-.logo-text { 
-  font-family:var(--font-display); 
-  font-size:32px; 
-  font-weight:800; 
-  background:linear-gradient(135deg,var(--text),var(--accent3)); 
-  -webkit-background-clip:text; 
-  -webkit-text-fill-color:transparent; 
-  background-clip:text; 
-  letter-spacing:-0.5px;
-}
-.tagline { 
-  font-size:12px; 
-  color:var(--text3); 
-  font-family:var(--font-mono); 
-  letter-spacing:0.5px;
-  animation:fadeInUp 0.6s var(--ease-out-expo) 0.1s backwards;
-}
-.domain-badge { 
-  display:inline-flex; align-items:center; gap:8px; 
-  margin-top:16px; padding:6px 16px; 
-  background:rgba(99,102,241,0.1); 
-  border:1px solid rgba(99,102,241,0.2); 
-  border-radius:100px; 
-  font-size:11px; 
-  color:var(--accent3); 
-  font-family:var(--font-mono);
-  animation:fadeInUp 0.6s var(--ease-out-expo) 0.2s backwards;
-}
-.domain-badge::before { content:''; width:6px; height:6px; background:var(--green); border-radius:50%; animation:pulse-dot 2s ease-in-out infinite; }
-@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(1.3);} }
-@keyframes fadeInUp {
-  from{opacity:0;transform:translateY(20px);}
-  to{opacity:1;transform:translateY(0);}
-}
+    .search-header {
+      padding: 48px 0 32px;
+      text-align: center;
+    }
 
-/* ── Search bar ── */
-.search-section { padding:0 0 40px; animation:fadeInUp 0.6s var(--ease-out-expo) 0.3s backwards; }
-.search-wrapper { position:relative; }
-.search-bar {
-  position:relative; display:flex; align-items:center;
-  background:var(--surface); 
-  border:1px solid var(--border2); 
-  border-radius:var(--radius2);
-  transition:all 0.4s var(--ease-out-expo); 
-  box-shadow:0 4px 24px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.02) inset;
-}
-.search-bar:hover {
-  border-color:var(--border3);
-  box-shadow:0 8px 32px rgba(0,0,0,0.5);
-}
-.search-bar:focus-within { 
-  border-color:rgba(99,102,241,0.5); 
-  box-shadow:0 8px 40px rgba(0,0,0,0.5), 0 0 0 4px rgba(99,102,241,0.1);
-  transform:translateY(-1px);
-}
-.search-icon { 
-  position:absolute; left:20px; color:var(--text3); font-size:18px; pointer-events:none; z-index:2; 
-  transition:all 0.3s var(--ease-out-expo);
-}
-.search-bar:focus-within .search-icon { color:var(--accent3); transform:scale(1.1); }
-#searchInput {
-  width:100%; background:none; border:none; outline:none;
-  font-family:var(--font-body); font-size:16px; font-weight:400;
-  color:var(--text); padding:20px 100px 20px 52px;
-  caret-color:var(--accent3);
-  transition:padding-left 0.3s var(--ease-out-expo);
-}
-#searchInput::placeholder { color:var(--text3); }
-.search-clear { 
-  position:absolute; right:62px; background:none; border:none; color:var(--text3); 
-  cursor:pointer; font-size:14px; padding:6px 8px; border-radius:8px; 
-  display:none; transition:all 0.2s var(--ease-out-expo);
-}
-.search-clear:hover { color:var(--text); background:var(--border2); transform:scale(1.1); }
-.search-clear.visible { display:block; animation:popIn 0.2s var(--ease-out-back); }
-.search-btn { 
-  position:absolute; right:14px; 
-  background:linear-gradient(135deg,var(--accent),var(--accent2)); 
-  border:none; border-radius:12px; width:40px; height:40px; 
-  display:flex; align-items:center; justify-content:center; 
-  cursor:pointer; color:white; font-size:16px; 
-  transition:all 0.3s var(--ease-spring); 
-  flex-shrink:0;
-  box-shadow:0 4px 16px rgba(99,102,241,0.4);
-}
-.search-btn:hover { 
-  transform:scale(1.08) translateY(-1px); 
-  filter:brightness(1.2);
-  box-shadow:0 6px 24px rgba(99,102,241,0.6);
-}
-.search-btn:active { transform:scale(0.95); }
-@keyframes popIn {
-  from{opacity:0;transform:scale(0.8);}
-  to{opacity:1;transform:scale(1);}
-}
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      animation: fadeInUp 0.6s var(--ease-out-expo) backwards;
+    }
 
-/* ── Active category badge inside input ── */
-.active-cat-badge {
-  display:none; align-items:center; gap:6px;
-  position:absolute; left:52px; top:50%; transform:translateY(-50%);
-  background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(139,92,246,0.15)); 
-  border:1px solid rgba(99,102,241,0.4);
-  border-radius:8px; padding:4px 10px;
-  font-size:11px; color:var(--accent3); font-family:var(--font-mono);
-  z-index:3; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  cursor:default;
-  animation:slideInLeft 0.3s var(--ease-out-expo);
-  box-shadow:0 2px 12px rgba(99,102,241,0.2);
-}
-@keyframes slideInLeft {
-  from{opacity:0;transform:translateY(-50%) translateX(-10px);}
-  to{opacity:1;transform:translateY(-50%) translateX(0);}
-}
-.active-cat-badge.visible { display:flex; }
-.active-cat-badge-x { 
-  cursor:pointer; font-size:10px; opacity:0.6; margin-left:4px; 
-  transition:all 0.2s; padding:2px;
-}
-.active-cat-badge-x:hover { opacity:1; transform:scale(1.2); color:var(--red); }
-/* When badge is visible, push input text to the right */
-.cat-filter-active #searchInput { padding-left:220px; }
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.35);
+      animation: float 6s ease-in-out infinite;
+    }
 
-/* ── Suggestions dropdown ── */
-.suggestions-dropdown { 
-  position:absolute; top:calc(100% + 12px); left:0; right:0; 
-  background:var(--surface); 
-  border:1px solid var(--border2); 
-  border-radius:var(--radius); 
-  overflow:hidden; 
-  box-shadow:0 20px 50px rgba(0,0,0,0.5); 
-  z-index:100; 
-  display:none; 
-  animation:slideDown 0.3s var(--ease-out-expo);
-  backdrop-filter:blur(20px);
-}
-.suggestions-dropdown.visible { display:block; }
-@keyframes slideDown { 
-  from{opacity:0;transform:translateY(-10px) scale(0.98);} 
-  to{opacity:1;transform:translateY(0) scale(1);} 
-}
-.suggestion-item { 
-  padding:14px 20px; cursor:pointer; display:flex; align-items:center; gap:12px; 
-  font-size:14px; color:var(--text2); border-bottom:1px solid var(--border); 
-  transition:all 0.2s var(--ease-out-expo);
-}
-.suggestion-item:last-child { border-bottom:none; }
-.suggestion-item:hover { 
-  background:var(--surface2); 
-  color:var(--text);
-  padding-left:24px;
-}
-.suggestion-icon { font-size:12px; color:var(--accent3); flex-shrink:0; opacity:0.7; }
+    @keyframes float {
 
-/* ── Search controls ── */
-.search-controls { 
-  display:flex; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap;
-  animation:fadeInUp 0.6s var(--ease-out-expo) 0.4s backwards;
-}
-.control-label { font-size:11px; color:var(--text3); font-family:var(--font-mono); flex-shrink:0; letter-spacing:0.5px; }
-.category-pills { display:flex; gap:8px; flex-wrap:wrap; flex:1; }
-.pill { 
-  padding:6px 14px; border-radius:100px; 
-  border:1px solid var(--border2); 
-  background:var(--surface); 
-  font-size:12px; color:var(--text2); 
-  cursor:pointer; 
-  transition:all 0.3s var(--ease-out-expo); 
-  white-space:nowrap;
-  font-weight:500;
-}
-.pill:hover { 
-  border-color:var(--accent); 
-  color:var(--accent3);
-  transform:translateY(-1px);
-  box-shadow:0 4px 12px rgba(99,102,241,0.15);
-}
-.pill.active { 
-  border-color:var(--accent); 
-  background:linear-gradient(135deg,rgba(99,102,241,0.2),rgba(139,92,246,0.15)); 
-  color:var(--accent3);
-  box-shadow:0 4px 16px rgba(99,102,241,0.2);
-}
-.results-count-control { display:flex; align-items:center; gap:8px; margin-left:auto; }
-.results-count-control select { 
-  background:var(--surface); 
-  border:1px solid var(--border2); 
-  color:var(--text2); 
-  font-size:12px; 
-  padding:6px 12px; 
-  border-radius:10px; 
-  cursor:pointer; 
-  outline:none; 
-  font-family:var(--font-mono);
-  transition:all 0.2s;
-}
-.results-count-control select:hover { border-color:var(--border3); }
-.debounce-hint { 
-  font-size:11px; color:var(--text3); font-family:var(--font-mono); 
-  text-align:right; padding:4px 2px 0; min-height:18px; 
-  transition:all 0.3s;
-  opacity:0.7;
-}
-.debounce-hint.active { color:var(--teal); opacity:1; }
+      0%,
+      100% {
+        transform: translateY(0);
+      }
 
-/* ══════════════════════════════════════════════════════════════════
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    .tagline {
+      font-size: 12px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+      letter-spacing: 0.5px;
+      animation: fadeInUp 0.6s var(--ease-out-expo) 0.1s backwards;
+    }
+
+    .domain-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 6px 16px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 100px;
+      font-size: 11px;
+      color: var(--accent3);
+      font-family: var(--font-mono);
+      animation: fadeInUp 0.6s var(--ease-out-expo) 0.2s backwards;
+    }
+
+    .domain-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(1.3);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── Search bar ── */
+    .search-section {
+      padding: 0 0 40px;
+      animation: fadeInUp 0.6s var(--ease-out-expo) 0.3s backwards;
+    }
+
+    .search-wrapper {
+      position: relative;
+    }
+
+    .search-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius2);
+      transition: all 0.4s var(--ease-out-expo);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.02) inset;
+    }
+
+    .search-bar:hover {
+      border-color: var(--border3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .search-bar:focus-within {
+      border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(99, 102, 241, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      color: var(--text3);
+      font-size: 18px;
+      pointer-events: none;
+      z-index: 2;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+
+    .search-bar:focus-within .search-icon {
+      color: var(--accent3);
+      transform: scale(1.1);
+    }
+
+    #searchInput {
+      width: 100%;
+      background: none;
+      border: none;
+      outline: none;
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--text);
+      padding: 20px 100px 20px 52px;
+      caret-color: var(--accent3);
+      transition: padding-left 0.3s var(--ease-out-expo);
+    }
+
+    #searchInput::placeholder {
+      color: var(--text3);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 62px;
+      background: none;
+      border: none;
+      color: var(--text3);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      display: none;
+      transition: all 0.2s var(--ease-out-expo);
+    }
+
+    .search-clear:hover {
+      color: var(--text);
+      background: var(--border2);
+      transform: scale(1.1);
+    }
+
+    .search-clear.visible {
+      display: block;
+      animation: popIn 0.2s var(--ease-out-back);
+    }
+
+    .search-btn {
+      position: absolute;
+      right: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: white;
+      font-size: 16px;
+      transition: all 0.3s var(--ease-spring);
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+    }
+
+    .search-btn:hover {
+      transform: scale(1.08) translateY(-1px);
+      filter: brightness(1.2);
+      box-shadow: 0 6px 24px rgba(99, 102, 241, 0.6);
+    }
+
+    .search-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* ── Active category badge inside input ── */
+    .active-cat-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      position: absolute;
+      left: 52px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15));
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--accent3);
+      font-family: var(--font-mono);
+      z-index: 3;
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: default;
+      animation: slideInLeft 0.3s var(--ease-out-expo);
+      box-shadow: 0 2px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateY(-50%) translateX(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+      }
+    }
+
+    .active-cat-badge.visible {
+      display: flex;
+    }
+
+    .active-cat-badge-x {
+      cursor: pointer;
+      font-size: 10px;
+      opacity: 0.6;
+      margin-left: 4px;
+      transition: all 0.2s;
+      padding: 2px;
+    }
+
+    .active-cat-badge-x:hover {
+      opacity: 1;
+      transform: scale(1.2);
+      color: var(--red);
+    }
+
+    /* When badge is visible, push input text to the right */
+    .cat-filter-active #searchInput {
+      padding-left: 220px;
+    }
+
+    /* ── Suggestions dropdown ── */
+    .suggestions-dropdown {
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      display: none;
+      animation: slideDown 0.3s var(--ease-out-expo);
+      backdrop-filter: blur(20px);
+    }
+
+    .suggestions-dropdown.visible {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .suggestion-item {
+      padding: 14px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text2);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.2s var(--ease-out-expo);
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+      background: var(--surface2);
+      color: var(--text);
+      padding-left: 24px;
+    }
+
+    .suggestion-icon {
+      font-size: 12px;
+      color: var(--accent3);
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    /* ── Search controls ── */
+    .search-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.6s var(--ease-out-expo) 0.4s backwards;
+    }
+
+    .control-label {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .pill {
+      padding: 6px 14px;
+      border-radius: 100px;
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.3s var(--ease-out-expo);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--accent3);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15));
+      color: var(--accent3);
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2);
+    }
+
+    .results-count-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .results-count-control select {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      outline: none;
+      font-family: var(--font-mono);
+      transition: all 0.2s;
+    }
+
+    .results-count-control select:hover {
+      border-color: var(--border3);
+    }
+
+    .debounce-hint {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+      text-align: right;
+      padding: 4px 2px 0;
+      min-height: 18px;
+      transition: all 0.3s;
+      opacity: 0.7;
+    }
+
+    .debounce-hint.active {
+      color: var(--teal);
+      opacity: 1;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
    THINKING PANEL
 ══════════════════════════════════════════════════════════════════ */
-#thinkingPanel { 
-  display:none; margin-bottom:28px; 
-  background:var(--surface); 
-  border:1px solid var(--border2); 
-  border-radius:var(--radius); 
-  overflow:hidden;
-  box-shadow:0 8px 32px rgba(0,0,0,0.3);
-  animation:fadeInUp 0.5s var(--ease-out-expo);
-}
-#thinkingPanel.visible { display:block; }
-.thinking-header { 
-  display:flex; align-items:center; gap:12px; 
-  padding:14px 18px; 
-  background:var(--surface2); 
-  border-bottom:1px solid var(--border); 
-  cursor:pointer; user-select:none;
-  transition:background 0.2s;
-}
-.thinking-header:hover { background:var(--surface3); }
-.thinking-title { 
-  font-family:var(--font-mono); 
-  font-size:11px; 
-  color:var(--accent3); 
-  letter-spacing:0.1em; 
-  text-transform:uppercase; 
-  flex:1;
-  font-weight:600;
-}
-.thinking-toggle { 
-  color:var(--text3); 
-  font-size:12px; 
-  transition:transform 0.3s var(--ease-out-expo); 
-}
-.thinking-panel-collapsed .thinking-toggle { transform:rotate(-90deg); }
-.thinking-steps { padding:12px; display:flex; flex-direction:column; gap:4px; }
-.thinking-panel-collapsed .thinking-steps { display:none; }
-.thinking-step { 
-  display:flex; align-items:flex-start; gap:12px; 
-  padding:10px 12px; border-radius:10px; 
-  font-size:13px; opacity:0; 
-  transition:all 0.3s var(--ease-out-expo); 
-  animation:stepReveal 0.4s var(--ease-out-expo) forwards;
-  background:rgba(255,255,255,0.02);
-  border:1px solid transparent;
-}
-.thinking-step:hover {
-  background:rgba(255,255,255,0.04);
-  border-color:var(--border2);
-}
-@keyframes stepReveal { 
-  from{opacity:0;transform:translateX(-20px);} 
-  to{opacity:1;transform:translateX(0);} 
-}
-.step-status { 
-  width:20px; height:20px; border-radius:50%; 
-  display:flex; align-items:center; justify-content:center; 
-  font-size:10px; flex-shrink:0; margin-top:1px;
-  transition:all 0.3s var(--ease-spring);
-}
-.step-status.processing { 
-  background:rgba(245,158,11,0.15); 
-  border:1px solid rgba(245,158,11,0.4); 
-  color:var(--amber); 
-}
-.step-status.complete   { 
-  background:rgba(16,185,129,0.15); 
-  border:1px solid rgba(16,185,129,0.3); 
-  color:var(--green); 
-}
-.step-status.error      { 
-  background:rgba(239,68,68,0.15); 
-  border:1px solid rgba(239,68,68,0.3); 
-  color:var(--red); 
-}
-.processing-ring { 
-  width:10px; height:10px; 
-  border:2px solid rgba(245,158,11,0.3); 
-  border-top-color:var(--amber); 
-  border-radius:50%; 
-  animation:spin 0.8s linear infinite; 
-}
-@keyframes spin { to{transform:rotate(360deg);} }
-.step-content { flex:1; min-width:0; }
-.step-name { 
-  font-family:var(--font-mono); 
-  font-size:10px; 
-  color:var(--text3); 
-  text-transform:uppercase; 
-  letter-spacing:0.08em; 
-  margin-bottom:2px;
-  font-weight:600;
-}
-.step-description { color:var(--text2); line-height:1.5; }
-.step-duration { 
-  font-family:var(--font-mono); 
-  font-size:10px; 
-  color:var(--text3); 
-  flex-shrink:0; 
-  margin-top:2px;
-  background:var(--surface3);
-  padding:2px 8px;
-  border-radius:4px;
-}
+    #thinkingPanel {
+      display: none;
+      margin-bottom: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      animation: fadeInUp 0.5s var(--ease-out-expo);
+    }
 
-/* ══════════════════════════════════════════════════════════════════
+    #thinkingPanel.visible {
+      display: block;
+    }
+
+    .thinking-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+
+    .thinking-header:hover {
+      background: var(--surface3);
+    }
+
+    .thinking-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent3);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      flex: 1;
+      font-weight: 600;
+    }
+
+    .thinking-toggle {
+      color: var(--text3);
+      font-size: 12px;
+      transition: transform 0.3s var(--ease-out-expo);
+    }
+
+    .thinking-panel-collapsed .thinking-toggle {
+      transform: rotate(-90deg);
+    }
+
+    .thinking-steps {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .thinking-panel-collapsed .thinking-steps {
+      display: none;
+    }
+
+    .thinking-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      transition: all 0.3s var(--ease-out-expo);
+      animation: stepReveal 0.4s var(--ease-out-expo) forwards;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+    }
+
+    .thinking-step:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border2);
+    }
+
+    @keyframes stepReveal {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .step-status {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.3s var(--ease-spring);
+    }
+
+    .step-status.processing {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--amber);
+    }
+
+    .step-status.complete {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--green);
+    }
+
+    .step-status.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--red);
+    }
+
+    .processing-ring {
+      width: 10px;
+      height: 10px;
+      border: 2px solid rgba(245, 158, 11, 0.3);
+      border-top-color: var(--amber);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .step-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-name {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+
+    .step-description {
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    .step-duration {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text3);
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: var(--surface3);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
    STATS BAR
 ══════════════════════════════════════════════════════════════════ */
-#statsBar { 
-  display:none; align-items:center; gap:20px; 
-  padding:10px 0 20px; flex-wrap:wrap;
-  animation:fadeInUp 0.5s var(--ease-out-expo);
-}
-#statsBar.visible { display:flex; }
-.stat-item { 
-  display:flex; align-items:center; gap:6px; 
-  font-size:12px; font-family:var(--font-mono); 
-  color:var(--text3);
-  background:var(--surface);
-  padding:8px 14px;
-  border-radius:100px;
-  border:1px solid var(--border2);
-  transition:all 0.3s var(--ease-out-expo);
-}
-.stat-item:hover {
-  border-color:var(--border3);
-  transform:translateY(-1px);
-}
-.stat-value { color:var(--teal2); font-weight:700; }
-.stat-dot { width:4px; height:4px; background:var(--border2); border-radius:50%; }
+    #statsBar {
+      display: none;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 0 20px;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.5s var(--ease-out-expo);
+    }
 
-/* ══════════════════════════════════════════════════════════════════
+    #statsBar.visible {
+      display: flex;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text3);
+      background: var(--surface);
+      padding: 8px 14px;
+      border-radius: 100px;
+      border: 1px solid var(--border2);
+      transition: all 0.3s var(--ease-out-expo);
+    }
+
+    .stat-item:hover {
+      border-color: var(--border3);
+      transform: translateY(-1px);
+    }
+
+    .stat-value {
+      color: var(--teal2);
+      font-weight: 700;
+    }
+
+    .stat-dot {
+      width: 4px;
+      height: 4px;
+      background: var(--border2);
+      border-radius: 50%;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
    RESULTS
 ══════════════════════════════════════════════════════════════════ */
-#resultsSection { min-height:100px; }
-.results-header { 
-  display:flex; align-items:center; justify-content:space-between; 
-  margin-bottom:16px;
-  animation:fadeInUp 0.5s var(--ease-out-expo);
-}
-.results-title { 
-  font-family:var(--font-display); 
-  font-size:14px; font-weight:600; color:var(--text2); 
-  letter-spacing:-0.2px;
-}
-.results-count { font-family:var(--font-mono); font-size:12px; color:var(--text3); }
-.results-grid { display:flex; flex-direction:column; gap:12px; }
+    #resultsSection {
+      min-height: 100px;
+    }
 
-/* ── Result Card ── */
-.result-card { 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius); 
-  padding:20px 22px; 
-  transition:all 0.4s var(--ease-out-expo); 
-  cursor:pointer; 
-  position:relative; overflow:hidden; 
-  animation:cardReveal 0.5s var(--ease-out-expo) backwards;
-}
-@keyframes cardReveal { 
-  from{opacity:0;transform:translateY(20px) scale(0.98);} 
-  to{opacity:1;transform:translateY(0) scale(1);} 
-}
-.result-card:hover { 
-  border-color:rgba(99,102,241,0.4); 
-  box-shadow:0 8px 40px rgba(99,102,241,0.12), 0 4px 12px rgba(0,0,0,0.3); 
-  transform:translateY(-3px);
-}
-.result-card::before { 
-  content:''; position:absolute; left:0; top:0; bottom:0; width:4px; 
-  background:linear-gradient(to bottom,var(--accent),var(--teal)); 
-  opacity:0; transition:opacity 0.3s;
-}
-.result-card:hover::before { opacity:1; }
-.card-click-hint { 
-  position:absolute; right:16px; top:16px; 
-  font-size:10px; color:var(--text3); font-family:var(--font-mono); 
-  opacity:0; transition:all 0.3s;
-  background:var(--surface2);
-  padding:4px 10px;
-  border-radius:6px;
-  border:1px solid var(--border2);
-}
-.result-card:hover .card-click-hint { opacity:1; transform:translateX(-4px); }
-.card-top { display:flex; align-items:flex-start; gap:14px; margin-bottom:12px; }
-.rank-badge { 
-  font-family:var(--font-mono); 
-  font-size:11px; font-weight:700; color:var(--accent3); 
-  background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(139,92,246,0.1)); 
-  border:1px solid rgba(99,102,241,0.25); 
-  border-radius:8px; padding:4px 10px; 
-  flex-shrink:0; margin-top:2px;
-}
-.card-title-area { flex:1; min-width:0; padding-right:60px; }
-.card-title { 
-  font-family:var(--font-display); 
-  font-size:16px; font-weight:700; color:var(--text); 
-  line-height:1.35; margin-bottom:6px;
-  letter-spacing:-0.2px;
-}
-.card-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.category-badge { 
-  font-size:11px; font-family:var(--font-mono); 
-  padding:3px 10px; border-radius:6px; 
-  background:rgba(6,182,212,0.12); 
-  border:1px solid rgba(6,182,212,0.25); 
-  color:var(--teal2);
-  font-weight:500;
-}
-.subcategory-badge { font-size:11px; color:var(--text3); font-family:var(--font-mono); }
-.score-ring { flex-shrink:0; }
-.score-circle { width:48px; height:48px; position:relative; }
-.score-svg { width:48px; height:48px; transform:rotate(-90deg); }
-.score-track { fill:none; stroke:var(--surface2); stroke-width:4; }
-.score-fill { 
-  fill:none; stroke:url(#scoreGradient); stroke-width:4; stroke-linecap:round; 
-  stroke-dasharray:126; stroke-dashoffset:126; 
-  transition:stroke-dashoffset 1s var(--ease-out-expo); 
-}
-.score-label { 
-  position:absolute; inset:0; display:flex; align-items:center; justify-content:center; 
-  font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--text); 
-}
-.card-summary { 
-  font-size:14px; color:var(--text2); line-height:1.65; margin-bottom:10px;
-}
-.card-snippet { 
-  font-size:12px; color:var(--text3); line-height:1.6; 
-  border-left:3px solid var(--border2); padding-left:12px; font-style:italic; 
-  margin-bottom:12px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
-}
-.card-footer { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.tag { 
-  font-size:11px; color:var(--text3); 
-  background:var(--surface2); 
-  border:1px solid var(--border); 
-  padding:4px 10px; border-radius:6px; 
-  transition:all 0.2s var(--ease-out-expo); 
-  cursor:pointer; font-family:var(--font-mono);
-}
-.tag:hover { 
-  border-color:var(--accent); 
-  color:var(--accent3);
-  background:rgba(99,102,241,0.1);
-  transform:translateY(-1px);
-}
-.card-footer-right { margin-left:auto; font-size:11px; color:var(--text3); font-family:var(--font-mono); }
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      animation: fadeInUp 0.5s var(--ease-out-expo);
+    }
 
-/* ══════════════════════════════════════════════════════════════════
+    .results-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text2);
+      letter-spacing: -0.2px;
+    }
+
+    .results-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    .results-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ── Result Card ── */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      transition: all 0.4s var(--ease-out-expo);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      animation: cardReveal 0.5s var(--ease-out-expo) backwards;
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .result-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: 0 8px 40px rgba(99, 102, 241, 0.12), 0 4px 12px rgba(0, 0, 0, 0.3);
+      transform: translateY(-3px);
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(to bottom, var(--accent), var(--teal));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .result-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-click-hint {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      font-size: 10px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+      opacity: 0;
+      transition: all 0.3s;
+      background: var(--surface2);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border2);
+    }
+
+    .result-card:hover .card-click-hint {
+      opacity: 1;
+      transform: translateX(-4px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .rank-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent3);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.1));
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: 8px;
+      padding: 4px 10px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .card-title-area {
+      flex: 1;
+      min-width: 0;
+      padding-right: 60px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .category-badge {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      color: var(--teal2);
+      font-weight: 500;
+    }
+
+    .subcategory-badge {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+    }
+
+    .score-ring {
+      flex-shrink: 0;
+    }
+
+    .score-circle {
+      width: 48px;
+      height: 48px;
+      position: relative;
+    }
+
+    .score-svg {
+      width: 48px;
+      height: 48px;
+      transform: rotate(-90deg);
+    }
+
+    .score-track {
+      fill: none;
+      stroke: var(--surface2);
+      stroke-width: 4;
+    }
+
+    .score-fill {
+      fill: none;
+      stroke: url(#scoreGradient);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 126;
+      stroke-dashoffset: 126;
+      transition: stroke-dashoffset 1s var(--ease-out-expo);
+    }
+
+    .score-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-summary {
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .card-snippet {
+      font-size: 12px;
+      color: var(--text3);
+      line-height: 1.6;
+      border-left: 3px solid var(--border2);
+      padding-left: 12px;
+      font-style: italic;
+      margin-bottom: 12px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 11px;
+      color: var(--text3);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: all 0.2s var(--ease-out-expo);
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+
+    .tag:hover {
+      border-color: var(--accent);
+      color: var(--accent3);
+      background: rgba(99, 102, 241, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .card-footer-right {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
    DETAIL SLIDE-OVER
 ══════════════════════════════════════════════════════════════════ */
-#detailOverlay { 
-  position:fixed; inset:0; z-index:500; 
-  background:rgba(0,0,0,0.8); 
-  backdrop-filter:blur(12px); 
-  display:none; align-items:flex-end; 
-  animation:fadeInOverlay 0.3s var(--ease-out-expo); 
-}
-@keyframes fadeInOverlay { from{opacity:0;} to{opacity:1;} }
-#detailOverlay.visible { display:flex; }
-#detailPanel {
-  width:100%; max-width:720px; margin:0 auto; max-height:92vh;
-  background:var(--bg2); 
-  border:1px solid var(--border2);
-  border-radius:28px 28px 0 0;
-  display:flex; flex-direction:column;
-  animation:slideUp 0.4s var(--ease-out-back); 
-  overflow:hidden;
-  box-shadow:0 -20px 60px rgba(0,0,0,0.5);
-}
-@keyframes slideUp { 
-  from{transform:translateY(100%);opacity:0.5;} 
-  to{transform:translateY(0);opacity:1;} 
-}
-@media (min-width:768px) {
-  #detailOverlay { align-items:stretch; justify-content:flex-end; }
-  #detailPanel {
-    max-width:520px; max-height:100vh; height:100vh;
-    border-radius:0; border-left:1px solid var(--border2);
-    border-right:none; border-top:none; border-bottom:none;
-    animation:slideInRight 0.4s var(--ease-out-back);
-    box-shadow:-20px 0 60px rgba(0,0,0,0.4);
-  }
-  @keyframes slideInRight { 
-    from{transform:translateX(100%);opacity:0.5;} 
-    to{transform:translateX(0);opacity:1;} 
-  }
-}
-.detail-topbar { 
-  display:flex; align-items:center; gap:12px; 
-  padding:16px 20px; 
-  border-bottom:1px solid var(--border); 
-  background:var(--surface); 
-  flex-shrink:0;
-}
-.detail-back-btn { 
-  display:flex; align-items:center; gap:6px; 
-  background:none; border:none; color:var(--text3); 
-  font-size:14px; cursor:pointer; padding:8px 14px; border-radius:10px; 
-  transition:all 0.2s var(--ease-out-expo); 
-  font-family:var(--font-body); font-weight:500;
-}
-.detail-back-btn:hover { 
-  background:var(--surface2); 
-  color:var(--text2);
-  transform:translateX(-2px);
-}
-.detail-topbar-title { 
-  font-family:var(--font-mono); 
-  font-size:11px; color:var(--text3); 
-  text-transform:uppercase; 
-  letter-spacing:0.1em; 
-  flex:1; text-align:center;
-  font-weight:600;
-}
-.detail-close-btn { 
-  width:36px; height:36px; 
-  background:var(--surface2); 
-  border:1px solid var(--border2); 
-  border-radius:10px; 
-  display:flex; align-items:center; justify-content:center; 
-  cursor:pointer; font-size:14px; color:var(--text3); 
-  transition:all 0.2s var(--ease-out-expo);
-}
-.detail-close-btn:hover { 
-  background:rgba(239,68,68,0.15); 
-  border-color:rgba(239,68,68,0.3); 
-  color:var(--red);
-  transform:rotate(90deg);
-}
-.detail-body { flex:1; overflow-y:auto; padding:24px 24px 40px; }
-.detail-rank-row { display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
-.detail-rank-badge { 
-  font-family:var(--font-mono); 
-  font-size:12px; font-weight:700; color:var(--accent3); 
-  background:linear-gradient(135deg,rgba(99,102,241,0.15),rgba(139,92,246,0.1)); 
-  border:1px solid rgba(99,102,241,0.25); 
-  border-radius:8px; padding:5px 12px;
-}
-.detail-score-pill { 
-  padding:5px 12px; border-radius:100px; 
-  font-family:var(--font-mono); font-size:12px; font-weight:700;
-  transition:all 0.3s;
-}
-.detail-score-high   { 
-  background:rgba(16,185,129,0.15); 
-  border:1px solid rgba(16,185,129,0.3); 
-  color:var(--green2); 
-}
-.detail-score-medium { 
-  background:rgba(245,158,11,0.15); 
-  border:1px solid rgba(245,158,11,0.3); 
-  color:var(--amber2); 
-}
-.detail-score-low    { 
-  background:rgba(107,104,138,0.15); 
-  border:1px solid rgba(107,104,138,0.3); 
-  color:var(--text3); 
-}
-.detail-title { 
-  font-family:var(--font-display); 
-  font-size:24px; font-weight:800; color:var(--text); 
-  line-height:1.3; margin-bottom:14px;
-  letter-spacing:-0.3px;
-}
-.detail-meta-row { display:flex; align-items:center; gap:10px; margin-bottom:18px; flex-wrap:wrap; }
-.detail-cat-badge { 
-  font-size:12px; font-family:var(--font-mono); 
-  padding:4px 12px; border-radius:6px; 
-  background:rgba(6,182,212,0.12); 
-  border:1px solid rgba(6,182,212,0.25); 
-  color:var(--teal2);
-  font-weight:500;
-}
-.detail-subcat { font-size:12px; font-family:var(--font-mono); color:var(--text3); }
-.detail-wc { margin-left:auto; font-size:12px; font-family:var(--font-mono); color:var(--text3); }
-.detail-section-title { 
-  font-family:var(--font-mono); 
-  font-size:11px; 
-  text-transform:uppercase; 
-  letter-spacing:0.12em; 
-  color:var(--text3); 
-  margin-bottom:10px; 
-  margin-top:24px;
-  font-weight:600;
-}
-.detail-summary { 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius); 
-  padding:18px 20px; 
-  font-size:15px; color:var(--text2); 
-  line-height:1.75; 
-  border-left:4px solid var(--accent);
-  transition:all 0.3s;
-}
-.detail-summary:hover {
-  border-color:var(--border2);
-  box-shadow:0 4px 20px rgba(0,0,0,0.2);
-}
-.detail-content { 
-  font-size:14px; color:var(--text2); 
-  line-height:1.9; 
-  white-space:pre-wrap; 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius); 
-  padding:20px;
-}
-.detail-tags { display:flex; gap:8px; flex-wrap:wrap; }
-.detail-tag { 
-  font-size:12px; font-family:var(--font-mono); 
-  padding:5px 12px; border-radius:6px; 
-  background:var(--surface2); 
-  border:1px solid var(--border2); 
-  color:var(--text2);
-  transition:all 0.2s;
-}
-.detail-tag:hover {
-  border-color:var(--accent);
-  color:var(--accent3);
-  transform:translateY(-1px);
-}
-.detail-score-breakdown { 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius); 
-  padding:18px 20px;
-}
-.score-bk-row { display:flex; align-items:center; gap:14px; margin-bottom:10px; }
-.score-bk-row:last-child { margin-bottom:0; }
-.score-bk-label { font-size:12px; color:var(--text3); font-family:var(--font-mono); width:110px; flex-shrink:0; font-weight:500; }
-.score-bk-bar { flex:1; height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; }
-.score-bk-fill { 
-  height:100%; border-radius:3px; 
-  transition:width 1s var(--ease-out-expo);
-  box-shadow:0 0 10px rgba(99,102,241,0.3);
-}
-.score-bk-val { font-size:12px; font-family:var(--font-mono); color:var(--text2); width:50px; text-align:right; flex-shrink:0; font-weight:600; }
-.detail-source { 
-  font-size:12px; font-family:var(--font-mono); color:var(--text3); 
-  padding:10px 14px; 
-  background:var(--surface); 
-  border-radius:8px; 
-  border:1px solid var(--border);
-  word-break:break-all;
-}
+    #detailOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: flex-end;
+      animation: fadeInOverlay 0.3s var(--ease-out-expo);
+    }
 
-/* ══════════════════════════════════════════════════════════════════
+    @keyframes fadeInOverlay {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    #detailOverlay.visible {
+      display: flex;
+    }
+
+    #detailPanel {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      max-height: 92vh;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 28px 28px 0 0;
+      display: flex;
+      flex-direction: column;
+      animation: slideUp 0.4s var(--ease-out-back);
+      overflow: hidden;
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.5;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @media (min-width:768px) {
+      #detailOverlay {
+        align-items: stretch;
+        justify-content: flex-end;
+      }
+
+      #detailPanel {
+        max-width: 520px;
+        max-height: 100vh;
+        height: 100vh;
+        border-radius: 0;
+        border-left: 1px solid var(--border2);
+        border-right: none;
+        border-top: none;
+        border-bottom: none;
+        animation: slideInRight 0.4s var(--ease-out-back);
+        box-shadow: -20px 0 60px rgba(0, 0, 0, 0.4);
+      }
+
+      @keyframes slideInRight {
+        from {
+          transform: translateX(100%);
+          opacity: 0.5;
+        }
+
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+    }
+
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .detail-back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--text3);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: all 0.2s var(--ease-out-expo);
+      font-family: var(--font-body);
+      font-weight: 500;
+    }
+
+    .detail-back-btn:hover {
+      background: var(--surface2);
+      color: var(--text2);
+      transform: translateX(-2px);
+    }
+
+    .detail-topbar-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .detail-close-btn {
+      width: 36px;
+      height: 36px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text3);
+      transition: all 0.2s var(--ease-out-expo);
+    }
+
+    .detail-close-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: var(--red);
+      transform: rotate(90deg);
+    }
+
+    .detail-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 24px 40px;
+    }
+
+    .detail-rank-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .detail-rank-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent3);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.1));
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: 8px;
+      padding: 5px 12px;
+    }
+
+    .detail-score-pill {
+      padding: 5px 12px;
+      border-radius: 100px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+
+    .detail-score-high {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--green2);
+    }
+
+    .detail-score-medium {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--amber2);
+    }
+
+    .detail-score-low {
+      background: rgba(107, 104, 138, 0.15);
+      border: 1px solid rgba(107, 104, 138, 0.3);
+      color: var(--text3);
+    }
+
+    .detail-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 14px;
+      letter-spacing: -0.3px;
+    }
+
+    .detail-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .detail-cat-badge {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      color: var(--teal2);
+      font-weight: 500;
+    }
+
+    .detail-subcat {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text3);
+    }
+
+    .detail-wc {
+      margin-left: auto;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text3);
+    }
+
+    .detail-section-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text3);
+      margin-bottom: 10px;
+      margin-top: 24px;
+      font-weight: 600;
+    }
+
+    .detail-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      font-size: 15px;
+      color: var(--text2);
+      line-height: 1.75;
+      border-left: 4px solid var(--accent);
+      transition: all 0.3s;
+    }
+
+    .detail-summary:hover {
+      border-color: var(--border2);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .detail-content {
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.9;
+      white-space: pre-wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .detail-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .detail-tag {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      padding: 5px 12px;
+      border-radius: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      transition: all 0.2s;
+    }
+
+    .detail-tag:hover {
+      border-color: var(--accent);
+      color: var(--accent3);
+      transform: translateY(-1px);
+    }
+
+    .detail-score-breakdown {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .score-bk-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .score-bk-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .score-bk-label {
+      font-size: 12px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+      width: 110px;
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+
+    .score-bk-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .score-bk-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 1s var(--ease-out-expo);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+    }
+
+    .score-bk-val {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text2);
+      width: 50px;
+      text-align: right;
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+
+    .detail-source {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text3);
+      padding: 10px 14px;
+      background: var(--surface);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      word-break: break-all;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
    MISC SEARCH PAGE COMPONENTS
 ══════════════════════════════════════════════════════════════════ */
-#suggestionsBar { display:none; gap:8px; flex-wrap:wrap; margin-bottom:20px; animation:fadeInUp 0.4s var(--ease-out-expo); }
-#suggestionsBar.visible { display:flex; }
-.suggestion-chip { 
-  padding:8px 16px; 
-  background:var(--surface); 
-  border:1px solid var(--border2); 
-  border-radius:100px; 
-  font-size:12px; color:var(--text2); 
-  cursor:pointer; 
-  transition:all 0.3s var(--ease-out-expo); 
-  font-family:var(--font-mono);
-  font-weight:500;
-}
-.suggestion-chip:hover { 
-  border-color:var(--accent); 
-  color:var(--accent3); 
-  background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(139,92,246,0.05));
-  transform:translateY(-2px);
-  box-shadow:0 4px 16px rgba(99,102,241,0.15);
-}
-#catDistribution { 
-  display:none; margin-top:28px; 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius); 
-  padding:18px 22px;
-  animation:fadeInUp 0.5s var(--ease-out-expo);
-}
-#catDistribution.visible { display:block; }
-.cat-dist-title { 
-  font-family:var(--font-mono); 
-  font-size:11px; color:var(--text3); 
-  text-transform:uppercase; 
-  letter-spacing:0.12em; 
-  margin-bottom:14px;
-  font-weight:600;
-}
-.cat-dist-list { display:flex; flex-direction:column; gap:10px; }
-.cat-bar-item { display:flex; align-items:center; gap:12px; }
-.cat-bar-label { 
-  width:180px; font-size:12px; color:var(--text2); 
-  flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  font-weight:500;
-}
-.cat-bar-track { flex:1; height:5px; background:var(--surface2); border-radius:3px; overflow:hidden; }
-.cat-bar-fill { 
-  height:100%; 
-  background:linear-gradient(90deg,var(--accent),var(--teal)); 
-  border-radius:3px; 
-  transition:width 1s var(--ease-out-expo);
-  box-shadow:0 0 10px rgba(99,102,241,0.3);
-}
-.cat-bar-count { font-family:var(--font-mono); font-size:11px; color:var(--text3); width:24px; text-align:right; flex-shrink:0; }
-.empty-state { text-align:center; padding:70px 24px; color:var(--text3); animation:fadeInUp 0.6s var(--ease-out-expo); }
-.empty-icon { font-size:44px; margin-bottom:16px; opacity:0.5; animation:float 4s ease-in-out infinite; }
-.empty-title { 
-  font-family:var(--font-display); 
-  font-size:20px; color:var(--text2); 
-  margin-bottom:8px;
-  font-weight:700;
-}
-.empty-hint { font-size:13px; font-family:var(--font-mono); color:var(--text3); }
-.skeleton-card { 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius); 
-  padding:20px 22px; 
-  animation:shimmer 2s ease-in-out infinite;
-}
-@keyframes shimmer { 
-  0%,100%{opacity:0.4;} 
-  50%{opacity:0.8;} 
-}
-.skeleton-line { height:12px; background:var(--surface2); border-radius:6px; margin-bottom:10px; }
-.skeleton-line.wide{width:70%;} .skeleton-line.medium{width:45%;} .skeleton-line.narrow{width:25%;} .skeleton-line.full{width:100%;}
+    #suggestionsBar {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      animation: fadeInUp 0.4s var(--ease-out-expo);
+    }
 
-/* ══════════════════════════════════════════════════════════════════
+    #suggestionsBar.visible {
+      display: flex;
+    }
+
+    .suggestion-chip {
+      padding: 8px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 100px;
+      font-size: 12px;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.3s var(--ease-out-expo);
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    .suggestion-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent3);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.05));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.15);
+    }
+
+    #catDistribution {
+      display: none;
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      animation: fadeInUp 0.5s var(--ease-out-expo);
+    }
+
+    #catDistribution.visible {
+      display: block;
+    }
+
+    .cat-dist-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .cat-dist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cat-bar-label {
+      width: 180px;
+      font-size: 12px;
+      color: var(--text2);
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .cat-bar-track {
+      flex: 1;
+      height: 5px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      border-radius: 3px;
+      transition: width 1s var(--ease-out-expo);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+    }
+
+    .cat-bar-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text3);
+      width: 24px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 70px 24px;
+      color: var(--text3);
+      animation: fadeInUp 0.6s var(--ease-out-expo);
+    }
+
+    .empty-icon {
+      font-size: 44px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .empty-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--text2);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .empty-hint {
+      font-size: 13px;
+      font-family: var(--font-mono);
+      color: var(--text3);
+    }
+
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      animation: shimmer 2s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+
+      0%,
+      100% {
+        opacity: 0.4;
+      }
+
+      50% {
+        opacity: 0.8;
+      }
+    }
+
+    .skeleton-line {
+      height: 12px;
+      background: var(--surface2);
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .skeleton-line.wide {
+      width: 70%;
+    }
+
+    .skeleton-line.medium {
+      width: 45%;
+    }
+
+    .skeleton-line.narrow {
+      width: 25%;
+    }
+
+    .skeleton-line.full {
+      width: 100%;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
    ABOUT PAGE
 ══════════════════════════════════════════════════════════════════ */
-.about-page { padding:40px 0 64px; }
-.about-hero { 
-  text-align:center; 
-  padding:36px 0 44px; 
-  border-bottom:1px solid var(--border); 
-  margin-bottom:44px;
-  animation:fadeInUp 0.6s var(--ease-out-expo);
-}
-.about-hero-title { 
-  font-family:var(--font-display); 
-  font-size:40px; font-weight:800; 
-  background:linear-gradient(135deg,var(--text),var(--accent3)); 
-  -webkit-background-clip:text; 
-  -webkit-text-fill-color:transparent; 
-  background-clip:text; 
-  margin-bottom:12px;
-  letter-spacing:-0.5px;
-}
-.about-hero-sub { 
-  font-size:14px; color:var(--text3); 
-  font-family:var(--font-body); 
-  max-width:580px; margin:0 auto; 
-  line-height:1.8;
-}
-.about-section { margin-bottom:52px; animation:fadeInUp 0.6s var(--ease-out-expo); }
-.about-section-title { 
-  font-family:var(--font-display); 
-  font-size:22px; font-weight:700; color:var(--text); 
-  margin-bottom:6px; 
-  display:flex; align-items:center; gap:12px;
-  letter-spacing:-0.3px;
-}
-.about-section-title::after { content:''; flex:1; height:1px; background:var(--border2); }
-.about-section-sub { 
-  font-size:13px; color:var(--text3); 
-  font-family:var(--font-mono); 
-  margin-bottom:20px;
-  letter-spacing:0.3px;
-}
+    .about-page {
+      padding: 40px 0 64px;
+    }
 
-/* ── Live stats cards ── */
-.stats-row { 
-  display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; 
-  margin-bottom:22px;
-}
-.stat-card { 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius); 
-  padding:20px; 
-  text-align:center; 
-  transition:all 0.4s var(--ease-out-expo);
-}
-.stat-card:hover { 
-  border-color:var(--border3); 
-  transform:translateY(-4px);
-  box-shadow:0 12px 40px rgba(0,0,0,0.3);
-}
-.stat-card-icon { font-size:26px; margin-bottom:10px; animation:float 3s ease-in-out infinite; }
-.stat-card-value { 
-  font-family:var(--font-display); 
-  font-size:28px; font-weight:800; color:var(--text); 
-  line-height:1; margin-bottom:4px;
-}
-.stat-card-label { font-size:12px; color:var(--text3); font-family:var(--font-mono); }
-.cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
-.cat-card { 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:12px; padding:14px 16px; 
-  transition:all 0.3s var(--ease-out-expo);
-}
-.cat-card:hover { 
-  border-color:var(--border3); 
-  background:var(--surface2);
-  transform:translateY(-2px);
-}
-.cat-card-name { font-size:13px; font-weight:600; color:var(--text); margin-bottom:6px; }
-.cat-card-bar { height:4px; background:var(--surface2); border-radius:2px; overflow:hidden; margin-bottom:6px; }
-.cat-card-bar-fill { 
-  height:100%; border-radius:2px; 
-  background:linear-gradient(90deg,var(--accent),var(--teal)); 
-  transition:width 1.2s var(--ease-out-expo);
-  box-shadow:0 0 8px rgba(99,102,241,0.3);
-}
-.cat-card-count { font-size:11px; font-family:var(--font-mono); color:var(--text3); }
+    .about-hero {
+      text-align: center;
+      padding: 36px 0 44px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 44px;
+      animation: fadeInUp 0.6s var(--ease-out-expo);
+    }
 
-/* ── Pipeline ── */
-.pipeline-diagram { display:flex; flex-direction:column; gap:0; padding:4px 0; }
-.pipeline-step { display:flex; align-items:stretch; gap:18px; }
-.pipeline-connector { display:flex; flex-direction:column; align-items:center; flex-shrink:0; width:44px; }
-.pipeline-node { 
-  width:44px; height:44px; border-radius:12px; 
-  display:flex; align-items:center; justify-content:center; 
-  font-size:18px; flex-shrink:0; position:relative; z-index:1;
-  box-shadow:0 4px 16px rgba(0,0,0,0.3);
-  transition:all 0.3s var(--ease-spring);
-}
-.pipeline-step:hover .pipeline-node {
-  transform:scale(1.1);
-}
-.pipeline-line { width:2px; flex:1; min-height:18px; background:linear-gradient(to bottom,var(--border2),transparent); margin:0 auto; }
-.pipeline-line.last { display:none; }
-.pipeline-content { flex:1; padding-bottom:24px; }
-.pipeline-step-title { 
-  font-family:var(--font-display); 
-  font-size:16px; font-weight:700; color:var(--text); 
-  margin-bottom:6px;
-  letter-spacing:-0.2px;
-}
-.pipeline-step-desc { font-size:14px; color:var(--text2); line-height:1.7; }
-.pipeline-step-badge { 
-  display:inline-block; margin-top:8px; 
-  font-family:var(--font-mono); font-size:10px; 
-  padding:4px 10px; border-radius:6px;
-  transition:all 0.3s;
-}
-.sn1{background:linear-gradient(135deg,rgba(99,102,241,0.25),rgba(99,102,241,0.1));border:1px solid rgba(99,102,241,0.4);}
-.sn2{background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(245,158,11,0.08));border:1px solid rgba(245,158,11,0.35);}
-.sn3{background:linear-gradient(135deg,rgba(6,182,212,0.2),rgba(6,182,212,0.08));border:1px solid rgba(6,182,212,0.35);}
-.sn4{background:linear-gradient(135deg,rgba(16,185,129,0.2),rgba(16,185,129,0.08));border:1px solid rgba(16,185,129,0.35);}
-.sn5{background:linear-gradient(135deg,rgba(236,72,153,0.2),rgba(236,72,153,0.08));border:1px solid rgba(236,72,153,0.35);}
-.sn6{background:linear-gradient(135deg,rgba(249,115,22,0.2),rgba(249,115,22,0.08));border:1px solid rgba(249,115,22,0.35);}
-.sn7{background:linear-gradient(135deg,rgba(99,102,241,0.25),rgba(99,102,241,0.1));border:1px solid rgba(99,102,241,0.4);}
-.bp{background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);color:var(--accent3);}
-.ba{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);color:var(--amber2);}
-.bt{background:rgba(6,182,212,0.12);border:1px solid rgba(6,182,212,0.25);color:var(--teal2);}
-.bg_{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25);color:var(--green2);}
-.bpk{background:rgba(236,72,153,0.12);border:1px solid rgba(236,72,153,0.25);color:var(--pink);}
-.bo{background:rgba(249,115,22,0.12);border:1px solid rgba(249,115,22,0.25);color:var(--orange);}
+    .about-hero-title {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
 
-/* ── Model card ── */
-.model-card { 
-  background:var(--surface); 
-  border:1px solid var(--border2); 
-  border-radius:var(--radius); 
-  padding:24px; 
-  margin-bottom:14px; 
-  position:relative; overflow:hidden;
-  transition:all 0.4s var(--ease-out-expo);
-}
-.model-card:hover {
-  border-color:var(--border3);
-  box-shadow:0 12px 40px rgba(0,0,0,0.3);
-  transform:translateY(-2px);
-}
-.model-card::before { 
-  content:''; position:absolute; inset:0; 
-  background:linear-gradient(135deg,rgba(99,102,241,0.06),rgba(6,182,212,0.04)); 
-  pointer-events:none;
-}
-.model-card-title { 
-  font-family:var(--font-display); 
-  font-size:18px; font-weight:700; color:var(--text); 
-  margin-bottom:4px;
-  letter-spacing:-0.2px;
-}
-.model-card-sub { font-size:12px; color:var(--text3); font-family:var(--font-mono); margin-bottom:14px; }
-.model-stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; margin-top:14px; }
-.model-stat { 
-  background:var(--surface2); 
-  border:1px solid var(--border); 
-  border-radius:10px; padding:12px 14px;
-  transition:all 0.3s;
-}
-.model-stat:hover {
-  border-color:var(--border2);
-  transform:translateY(-2px);
-}
-.model-stat-label { 
-  font-size:10px; font-family:var(--font-mono); color:var(--text3); 
-  text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px;
-  font-weight:600;
-}
-.model-stat-value { font-size:16px; font-family:var(--font-mono); font-weight:700; color:var(--teal2); }
+    .about-hero-sub {
+      font-size: 14px;
+      color: var(--text3);
+      font-family: var(--font-body);
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
 
-/* ── Embedding viz ── */
-.embedding-viz { 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius); 
-  padding:24px; 
-  overflow:hidden;
-  transition:all 0.4s;
-}
-.embedding-viz:hover {
-  border-color:var(--border2);
-}
-.emb-title { 
-  font-family:var(--font-mono); 
-  font-size:11px; color:var(--text3); 
-  text-transform:uppercase; 
-  letter-spacing:0.1em; 
-  margin-bottom:18px;
-  font-weight:600;
-}
-.emb-compare { display:flex; flex-direction:column; gap:16px; }
-.emb-row { display:flex; align-items:center; gap:14px; }
-.emb-row-label { 
-  width:190px; font-size:12px; color:var(--text2); 
-  flex-shrink:0; font-family:var(--font-mono); 
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  font-weight:500;
-}
-.emb-dots { display:flex; gap:3px; flex:1; overflow:hidden; flex-wrap:nowrap; }
-.emb-dot { 
-  width:6px; height:24px; border-radius:3px; flex-shrink:0; 
-  transition:all 0.5s var(--ease-out-expo);
-}
-.emb-sim { 
-  font-family:var(--font-mono); 
-  font-size:12px; font-weight:700; width:50px; text-align:right; flex-shrink:0;
-}
-.emb-sim.high{color:var(--green2);} .emb-sim.medium{color:var(--amber2);} .emb-sim.low{color:var(--text3);}
+    .about-section {
+      margin-bottom: 52px;
+      animation: fadeInUp 0.6s var(--ease-out-expo);
+    }
 
-/* ── Similarity table ── */
-.sim-table { width:100%; border-collapse:collapse; font-size:13px; font-family:var(--font-mono); }
-.sim-table th { 
-  padding:12px 14px; text-align:left; color:var(--text3); 
-  font-weight:600; border-bottom:1px solid var(--border2); 
-  font-size:11px; text-transform:uppercase; letter-spacing:0.08em;
-}
-.sim-table td { padding:12px 14px; border-bottom:1px solid var(--border); color:var(--text2); vertical-align:middle; }
-.sim-table tr:last-child td { border-bottom:none; }
-.sim-table tr:hover td { background:var(--surface2); }
-.sim-score { display:inline-flex; align-items:center; gap:10px; }
-.sim-bar-mini { width:64px; height:5px; background:var(--surface2); border-radius:3px; overflow:hidden; }
-.sim-bar-mini-fill { height:100%; border-radius:3px; transition:width 1s var(--ease-out-expo); }
+    .about-section-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: -0.3px;
+    }
 
-/* ── Tech grid ── */
-.tech-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
-.tech-card { 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:12px; padding:18px 20px; 
-  display:flex; align-items:flex-start; gap:14px; 
-  transition:all 0.4s var(--ease-out-expo);
-}
-.tech-card:hover { 
-  border-color:var(--border3); 
-  transform:translateY(-4px);
-  box-shadow:0 12px 40px rgba(0,0,0,0.25);
-}
-.tech-icon { font-size:24px; flex-shrink:0; margin-top:2px; }
-.tech-name { 
-  font-family:var(--font-display); 
-  font-size:15px; font-weight:700; color:var(--text); 
-  margin-bottom:3px;
-}
-.tech-role { font-size:12px; color:var(--text3); line-height:1.6; }
-.tech-badge { 
-  display:inline-block; margin-top:6px; 
-  font-family:var(--font-mono); font-size:10px; 
-  padding:3px 8px; border-radius:4px;
-}
+    .about-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border2);
+    }
 
-/* ── Code block ── */
-.code-block { 
-  background:var(--surface); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius); 
-  padding:24px; 
-  font-size:13px; font-family:var(--font-mono); 
-  color:var(--text2); line-height:2.2; 
-  overflow-x:auto;
-  transition:all 0.4s;
-}
-.code-block:hover {
-  border-color:var(--border2);
-}
+    .about-section-sub {
+      font-size: 13px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+      margin-bottom: 20px;
+      letter-spacing: 0.3px;
+    }
 
-/* ── Scrollbar ── */
-::-webkit-scrollbar{width:6px;} 
-::-webkit-scrollbar-track{background:var(--bg2);} 
-::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px;}
-::-webkit-scrollbar-thumb:hover{background:var(--border3);}
+    /* ── Live stats cards ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
 
-/* ── Toast ── */
-#toast { 
-  position:fixed; bottom:28px; right:28px; 
-  background:var(--surface2); 
-  border:1px solid var(--border2); 
-  border-radius:12px; 
-  padding:14px 20px; 
-  font-size:13px; color:var(--text2); 
-  font-family:var(--font-mono); 
-  z-index:9999; 
-  opacity:0; 
-  transform:translateY(20px) scale(0.95); 
-  transition:all 0.4s var(--ease-out-expo); 
-  pointer-events:none;
-  box-shadow:0 20px 50px rgba(0,0,0,0.4);
-  backdrop-filter:blur(20px);
-}
-#toast.visible { opacity:1; transform:translateY(0) scale(1); }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      transition: all 0.4s var(--ease-out-expo);
+    }
 
-/* ── Footer ── */
-footer { 
-  text-align:center; padding:40px 0 28px; 
-  font-size:12px; color:var(--text3); 
-  font-family:var(--font-mono); 
-  border-top:1px solid var(--border); 
-  margin-top:52px;
-}
-footer span { color:var(--accent3); }
+    .stat-card:hover {
+      border-color: var(--border3);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
 
-/* ── Responsive ── */
-@media (max-width:640px) {
-  .search-header{padding:32px 0 24px;} 
-  .logo-text{font-size:24px;}
-  #searchInput{font-size:15px;padding:18px 90px 18px 48px;}
-  .about-hero-title{font-size:28px;}
-  .cat-bar-label{width:130px;} 
-  .emb-row-label{width:120px;font-size:11px;}
-  .model-stats{grid-template-columns:1fr 1fr;} 
-  .tech-grid{grid-template-columns:1fr;}
-  .stats-row{grid-template-columns:1fr 1fr;}
-  .cat-filter-active #searchInput{padding-left:180px;}
-}
-@media (max-width:480px) {
-  .container{padding:0 16px;}
-  .results-count-control{display:none;}
-  .nav-tab .nav-tab-label{display:none;}
-  .cat-filter-active #searchInput{padding-left:150px;}
-  .active-cat-badge{max-width:140px;}
-}
-</style>
+    .stat-card-icon {
+      font-size: 26px;
+      margin-bottom: 10px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .stat-card-value {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-card-label {
+      font-size: 12px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+
+    .cat-card:hover {
+      border-color: var(--border3);
+      background: var(--surface2);
+      transform: translateY(-2px);
+    }
+
+    .cat-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .cat-card-bar {
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .cat-card-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      transition: width 1.2s var(--ease-out-expo);
+      box-shadow: 0 0 8px rgba(99, 102, 241, 0.3);
+    }
+
+    .cat-card-count {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text3);
+    }
+
+    /* ── Pipeline ── */
+    .pipeline-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 4px 0;
+    }
+
+    .pipeline-step {
+      display: flex;
+      align-items: stretch;
+      gap: 18px;
+    }
+
+    .pipeline-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      width: 44px;
+    }
+
+    .pipeline-node {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s var(--ease-spring);
+    }
+
+    .pipeline-step:hover .pipeline-node {
+      transform: scale(1.1);
+    }
+
+    .pipeline-line {
+      width: 2px;
+      flex: 1;
+      min-height: 18px;
+      background: linear-gradient(to bottom, var(--border2), transparent);
+      margin: 0 auto;
+    }
+
+    .pipeline-line.last {
+      display: none;
+    }
+
+    .pipeline-content {
+      flex: 1;
+      padding-bottom: 24px;
+    }
+
+    .pipeline-step-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .pipeline-step-desc {
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.7;
+    }
+
+    .pipeline-step-badge {
+      display: inline-block;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+
+    .sn1 {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(99, 102, 241, 0.1));
+      border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+
+    .sn2 {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .sn3 {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(6, 182, 212, 0.08));
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .sn4 {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .sn5 {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(236, 72, 153, 0.08));
+      border: 1px solid rgba(236, 72, 153, 0.35);
+    }
+
+    .sn6 {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(249, 115, 22, 0.08));
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+
+    .sn7 {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(99, 102, 241, 0.1));
+      border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+
+    .bp {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: var(--accent3);
+    }
+
+    .ba {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: var(--amber2);
+    }
+
+    .bt {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      color: var(--teal2);
+    }
+
+    .bg_ {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--green2);
+    }
+
+    .bpk {
+      background: rgba(236, 72, 153, 0.12);
+      border: 1px solid rgba(236, 72, 153, 0.25);
+      color: var(--pink);
+    }
+
+    .bo {
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(249, 115, 22, 0.25);
+      color: var(--orange);
+    }
+
+    /* ── Model card ── */
+    .model-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s var(--ease-out-expo);
+    }
+
+    .model-card:hover {
+      border-color: var(--border3);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .model-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.06), rgba(6, 182, 212, 0.04));
+      pointer-events: none;
+    }
+
+    .model-card-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      letter-spacing: -0.2px;
+    }
+
+    .model-card-sub {
+      font-size: 12px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+      margin-bottom: 14px;
+    }
+
+    .model-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .model-stat {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: all 0.3s;
+    }
+
+    .model-stat:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .model-stat-label {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .model-stat-value {
+      font-size: 16px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--teal2);
+    }
+
+    /* ── Embedding viz ── */
+    .embedding-viz {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      overflow: hidden;
+      transition: all 0.4s;
+    }
+
+    .embedding-viz:hover {
+      border-color: var(--border2);
+    }
+
+    .emb-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .emb-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .emb-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .emb-row-label {
+      width: 190px;
+      font-size: 12px;
+      color: var(--text2);
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .emb-dots {
+      display: flex;
+      gap: 3px;
+      flex: 1;
+      overflow: hidden;
+      flex-wrap: nowrap;
+    }
+
+    .emb-dot {
+      width: 6px;
+      height: 24px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      transition: all 0.5s var(--ease-out-expo);
+    }
+
+    .emb-sim {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      width: 50px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .emb-sim.high {
+      color: var(--green2);
+    }
+
+    .emb-sim.medium {
+      color: var(--amber2);
+    }
+
+    .emb-sim.low {
+      color: var(--text3);
+    }
+
+    /* ── Similarity table ── */
+    .sim-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-family: var(--font-mono);
+    }
+
+    .sim-table th {
+      padding: 12px 14px;
+      text-align: left;
+      color: var(--text3);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border2);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .sim-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text2);
+      vertical-align: middle;
+    }
+
+    .sim-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .sim-table tr:hover td {
+      background: var(--surface2);
+    }
+
+    .sim-score {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sim-bar-mini {
+      width: 64px;
+      height: 5px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .sim-bar-mini-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 1s var(--ease-out-expo);
+    }
+
+    /* ── Tech grid ── */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .tech-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: all 0.4s var(--ease-out-expo);
+    }
+
+    .tech-card:hover {
+      border-color: var(--border3);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .tech-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .tech-name {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .tech-role {
+      font-size: 12px;
+      color: var(--text3);
+      line-height: 1.6;
+    }
+
+    .tech-badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    /* ── Code block ── */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      color: var(--text2);
+      line-height: 2.2;
+      overflow-x: auto;
+      transition: all 0.4s;
+    }
+
+    .code-block:hover {
+      border-color: var(--border2);
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg2);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--surface2);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--border3);
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 13px;
+      color: var(--text2);
+      font-family: var(--font-mono);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+      transition: all 0.4s var(--ease-out-expo);
+      pointer-events: none;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(20px);
+    }
+
+    #toast.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px 0 28px;
+      font-size: 12px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+      border-top: 1px solid var(--border);
+      margin-top: 52px;
+    }
+
+    footer span {
+      color: var(--accent3);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width:640px) {
+      .search-header {
+        padding: 32px 0 24px;
+      }
+
+      .logo-text {
+        font-size: 24px;
+      }
+
+      #searchInput {
+        font-size: 15px;
+        padding: 18px 90px 18px 48px;
+      }
+
+      .about-hero-title {
+        font-size: 28px;
+      }
+
+      .cat-bar-label {
+        width: 130px;
+      }
+
+      .emb-row-label {
+        width: 120px;
+        font-size: 11px;
+      }
+
+      .model-stats {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .tech-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .cat-filter-active #searchInput {
+        padding-left: 180px;
+      }
+    }
+
+    @media (max-width:480px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .results-count-control {
+        display: none;
+      }
+
+      .nav-tab .nav-tab-label {
+        display: none;
+      }
+
+      .cat-filter-active #searchInput {
+        padding-left: 150px;
+      }
+
+      .active-cat-badge {
+        max-width: 140px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div class="bg-grid"></div>
-<div class="bg-gradient"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-gradient"></div>
 
-<!-- SVG defs -->
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#06b6d4"/>
-    </linearGradient>
-  </defs>
-</svg>
+  <!-- SVG defs -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#6366f1" />
+        <stop offset="100%" stop-color="#06b6d4" />
+      </linearGradient>
+    </defs>
+  </svg>
 
-<div class="app">
+  <div class="app">
 
-<!-- ══ TOP NAV ══ -->
-<nav class="top-nav" id="topNav">
-  <div class="top-nav-inner">
-    <div class="nav-logo" onclick="showPage('search')">
-      <div class="nav-logo-icon">🧠</div>
-      <span class="nav-logo-text">NeuralSearch</span>
-    </div>
-    <button class="nav-tab active" id="tabSearch" onclick="showPage('search')">
-      <span>🔍</span> <span class="nav-tab-label">Search</span>
-    </button>
-    <button class="nav-tab" id="tabAbout" onclick="showPage('about')">
-      <span>⚙️</span> <span class="nav-tab-label">How It Works</span>
-    </button>
-  </div>
-</nav>
+    <!-- ══ TOP NAV ══ -->
+    <nav class="top-nav" id="topNav">
+      <div class="top-nav-inner">
+        <div class="nav-logo" onclick="showPage('search')">
+          <div class="nav-logo-icon">🧠</div>
+          <span class="nav-logo-text">NeuralSearch</span>
+        </div>
+        <button class="nav-tab active" id="tabSearch" onclick="showPage('search')">
+          <span>🔍</span> <span class="nav-tab-label">Search</span>
+        </button>
+        <button class="nav-tab" id="tabAbout" onclick="showPage('about')">
+          <span>⚙️</span> <span class="nav-tab-label">How It Works</span>
+        </button>
+      </div>
+    </nav>
 
-<!-- ══════════════════════════════════════════════════════════════
+    <!-- ══════════════════════════════════════════════════════════════
      SEARCH PAGE
 ══════════════════════════════════════════════════════════════════ -->
-<div id="pageSearch" class="page active">
-<div class="container">
+    <div id="pageSearch" class="page active">
+      <div class="container">
 
-  <div class="search-header">
-    <div class="logo-wrap">
-      <div class="logo-icon">🧠</div>
-      <div class="logo-text">NeuralSearch</div>
-    </div>
-    <p class="tagline">// vector-powered semantic information retrieval</p>
-    <div class="domain-badge">AI &amp; Machine Learning Knowledge Base</div>
-  </div>
-
-  <section class="search-section">
-    <div class="search-wrapper">
-      <div class="search-bar" id="searchBarEl">
-        <span class="search-icon">⌕</span>
-        <!-- Category badge overlaid inside input -->
-        <div class="active-cat-badge" id="activeCatBadge">
-          <span id="activeCatText"></span>
-          <span class="active-cat-badge-x" id="activeCatClear">✕</span>
+        <div class="search-header">
+          <div class="logo-wrap">
+            <div class="logo-icon">🧠</div>
+            <div class="logo-text">NeuralSearch</div>
+          </div>
+          <p class="tagline">// vector-powered semantic information retrieval</p>
+          <div class="domain-badge">AI &amp; Machine Learning Knowledge Base</div>
         </div>
-        <input
-          type="text" id="searchInput"
-          placeholder="Search transformers, neural networks, reinforcement learning..."
-          autocomplete="off" spellcheck="false"
-        />
-        <button class="search-clear" id="clearBtn">✕</button>
-        <button class="search-btn" id="searchBtn">→</button>
+
+        <section class="search-section">
+          <div class="search-wrapper">
+            <div class="search-bar" id="searchBarEl">
+              <span class="search-icon">⌕</span>
+              <!-- Category badge overlaid inside input -->
+              <div class="active-cat-badge" id="activeCatBadge">
+                <span id="activeCatText"></span>
+                <span class="active-cat-badge-x" id="activeCatClear">✕</span>
+              </div>
+              <input type="text" id="searchInput"
+                placeholder="Search transformers, neural networks, reinforcement learning..." autocomplete="off"
+                spellcheck="false" />
+              <button class="search-clear" id="clearBtn">✕</button>
+              <button class="search-btn" id="searchBtn">→</button>
+            </div>
+            <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
+          </div>
+
+          <div class="debounce-hint" id="debounceHint">type 2+ words to trigger live search</div>
+
+          <div class="search-controls">
+            <span class="control-label">category:</span>
+            <div class="category-pills" id="categoryPills">
+              <div class="pill active" data-cat="">All</div>
+            </div>
+            <div class="results-count-control">
+              <span class="control-label">top</span>
+              <select id="topKSelect">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+              <span class="control-label">results</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Thinking Panel -->
+        <div id="thinkingPanel">
+          <div class="thinking-header" id="thinkingHeader">
+            <span style="font-size:14px">⚡</span>
+            <span class="thinking-title" id="thinkingTitle">Processing Query...</span>
+            <span class="thinking-toggle" id="thinkingToggle">▾</span>
+          </div>
+          <div class="thinking-steps" id="thinkingSteps"></div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div id="statsBar">
+          <div class="stat-item"><span>🔍</span><span class="stat-value" id="statResults">0</span><span>results</span>
+          </div>
+          <div class="stat-dot"></div>
+          <div class="stat-item"><span>⏱</span><span class="stat-value" id="statTime">0ms</span></div>
+          <div class="stat-dot"></div>
+          <div class="stat-item"><span>📊</span><span>top score</span><span class="stat-value"
+              id="statScore">0.00</span></div>
+          <div class="stat-dot"></div>
+          <div class="stat-item"><span>🌐</span><span>enhanced:</span><span class="stat-value" id="statQuery"
+              style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></div>
+        </div>
+
+        <!-- Suggestions Chips -->
+        <div id="suggestionsBar"></div>
+
+        <!-- Results -->
+        <div id="resultsSection">
+          <div class="empty-state">
+            <div class="empty-icon">🔬</div>
+            <div class="empty-title">Start your search</div>
+            <div class="empty-hint">Ask anything about AI, ML, deep learning, NLP...</div>
+          </div>
+        </div>
+
+        <!-- Category Distribution -->
+        <div id="catDistribution">
+          <div class="cat-dist-title">result distribution by category</div>
+          <div class="cat-dist-list" id="catDistList"></div>
+        </div>
+
       </div>
-      <div class="suggestions-dropdown" id="suggestionsDropdown"></div>
-    </div>
+    </div><!-- /pageSearch -->
 
-    <div class="debounce-hint" id="debounceHint">type 2+ words to trigger live search</div>
-
-    <div class="search-controls">
-      <span class="control-label">category:</span>
-      <div class="category-pills" id="categoryPills">
-        <div class="pill active" data-cat="">All</div>
-      </div>
-      <div class="results-count-control">
-        <span class="control-label">top</span>
-        <select id="topKSelect">
-          <option value="5">5</option>
-          <option value="10" selected>10</option>
-          <option value="20">20</option>
-          <option value="50">50</option>
-        </select>
-        <span class="control-label">results</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Thinking Panel -->
-  <div id="thinkingPanel">
-    <div class="thinking-header" id="thinkingHeader">
-      <span style="font-size:14px">⚡</span>
-      <span class="thinking-title" id="thinkingTitle">Processing Query...</span>
-      <span class="thinking-toggle" id="thinkingToggle">▾</span>
-    </div>
-    <div class="thinking-steps" id="thinkingSteps"></div>
-  </div>
-
-  <!-- Stats Bar -->
-  <div id="statsBar">
-    <div class="stat-item"><span>🔍</span><span class="stat-value" id="statResults">0</span><span>results</span></div>
-    <div class="stat-dot"></div>
-    <div class="stat-item"><span>⏱</span><span class="stat-value" id="statTime">0ms</span></div>
-    <div class="stat-dot"></div>
-    <div class="stat-item"><span>📊</span><span>top score</span><span class="stat-value" id="statScore">0.00</span></div>
-    <div class="stat-dot"></div>
-    <div class="stat-item"><span>🌐</span><span>enhanced:</span><span class="stat-value" id="statQuery" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></div>
-  </div>
-
-  <!-- Suggestions Chips -->
-  <div id="suggestionsBar"></div>
-
-  <!-- Results -->
-  <div id="resultsSection">
-    <div class="empty-state">
-      <div class="empty-icon">🔬</div>
-      <div class="empty-title">Start your search</div>
-      <div class="empty-hint">Ask anything about AI, ML, deep learning, NLP...</div>
-    </div>
-  </div>
-
-  <!-- Category Distribution -->
-  <div id="catDistribution">
-    <div class="cat-dist-title">result distribution by category</div>
-    <div class="cat-dist-list" id="catDistList"></div>
-  </div>
-
-</div>
-</div><!-- /pageSearch -->
-
-<!-- ══════════════════════════════════════════════════════════════
+    <!-- ══════════════════════════════════════════════════════════════
      ABOUT PAGE
 ══════════════════════════════════════════════════════════════════ -->
-<div id="pageAbout" class="page about-page">
-<div class="container">
+    <div id="pageAbout" class="page about-page">
+      <div class="container">
 
-  <div class="about-hero">
-    <h1 class="about-hero-title">How NeuralSearch Works</h1>
-    <p class="about-hero-sub">A 7-step semantic retrieval pipeline powered by sentence-transformers, cosine similarity ranking, and domain-specific query intelligence — all running on SQLite.</p>
-  </div>
-
-  <!-- ── Corpus Stats ── -->
-  <section class="about-section">
-    <h2 class="about-section-title"><span>📚</span> Knowledge Base</h2>
-    <p class="about-section-sub">// live stats from sqlite corpus</p>
-    <div class="stats-row">
-      <div class="stat-card"><div class="stat-card-icon">📄</div><div class="stat-card-value" id="aStatDocs">—</div><div class="stat-card-label">documents</div></div>
-      <div class="stat-card"><div class="stat-card-icon">🗂</div><div class="stat-card-value" id="aStatCats">—</div><div class="stat-card-label">categories</div></div>
-      <div class="stat-card"><div class="stat-card-icon">📝</div><div class="stat-card-value" id="aStatWords">—</div><div class="stat-card-label">avg words/doc</div></div>
-      <div class="stat-card"><div class="stat-card-icon">🔢</div><div class="stat-card-value">384</div><div class="stat-card-label">embedding dims</div></div>
-    </div>
-    <div class="cat-grid" id="aboutCatGrid"></div>
-  </section>
-
-  <!-- ── Pipeline ── -->
-  <section class="about-section">
-    <h2 class="about-section-title"><span>🔄</span> Search Pipeline</h2>
-    <p class="about-section-sub">// every query passes through 7 sequential processing steps</p>
-    <div class="pipeline-diagram">
-
-      <div class="pipeline-step">
-        <div class="pipeline-connector"><div class="pipeline-node sn1">📥</div><div class="pipeline-line"></div></div>
-        <div class="pipeline-content">
-          <div class="pipeline-step-title">1 · Query Reception</div>
-          <div class="pipeline-step-desc">Raw user query is received and validated. Word count is checked to enable smart debouncing — live search fires only after 2 words are typed, using a 600ms delay to avoid API spam on every keystroke.</div>
-          <span class="pipeline-step-badge bp">debounce · validation</span>
+        <div class="about-hero">
+          <h1 class="about-hero-title">How NeuralSearch Works</h1>
+          <p class="about-hero-sub">A 7-step semantic retrieval pipeline powered by sentence-transformers, cosine
+            similarity ranking, and domain-specific query intelligence — all running on SQLite.</p>
         </div>
-      </div>
 
-      <div class="pipeline-step">
-        <div class="pipeline-connector"><div class="pipeline-node sn2">🧠</div><div class="pipeline-line"></div></div>
-        <div class="pipeline-content">
-          <div class="pipeline-step-title">2 · Query Enhancement</div>
-          <div class="pipeline-step-desc">The Query Intelligence module expands domain abbreviations (ml → machine learning, llm → large language model, cnn → convolutional neural network), removes filler stopwords, and extracts the most semantically important key concepts. The enhanced query produces richer embeddings.</div>
-          <span class="pipeline-step-badge ba">50+ abbreviations · domain vocabulary · concept extraction</span>
+        <!-- ── Corpus Stats ── -->
+        <section class="about-section">
+          <h2 class="about-section-title"><span>📚</span> Knowledge Base</h2>
+          <p class="about-section-sub">// live stats from sqlite corpus</p>
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-card-icon">📄</div>
+              <div class="stat-card-value" id="aStatDocs">—</div>
+              <div class="stat-card-label">documents</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon">🗂</div>
+              <div class="stat-card-value" id="aStatCats">—</div>
+              <div class="stat-card-label">categories</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon">📝</div>
+              <div class="stat-card-value" id="aStatWords">—</div>
+              <div class="stat-card-label">avg words/doc</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-icon">🔢</div>
+              <div class="stat-card-value">384</div>
+              <div class="stat-card-label">embedding dims</div>
+            </div>
+          </div>
+          <div class="cat-grid" id="aboutCatGrid"></div>
+        </section>
+
+        <!-- ── Pipeline ── -->
+        <section class="about-section">
+          <h2 class="about-section-title"><span>🔄</span> Search Pipeline</h2>
+          <p class="about-section-sub">// every query passes through 7 sequential processing steps</p>
+          <div class="pipeline-diagram">
+
+            <div class="pipeline-step">
+              <div class="pipeline-connector">
+                <div class="pipeline-node sn1">📥</div>
+                <div class="pipeline-line"></div>
+              </div>
+              <div class="pipeline-content">
+                <div class="pipeline-step-title">1 · Query Reception</div>
+                <div class="pipeline-step-desc">Raw user query is received and validated. Word count is checked to
+                  enable smart debouncing — live search fires only after 2 words are typed, using a 600ms delay to avoid
+                  API spam on every keystroke.</div>
+                <span class="pipeline-step-badge bp">debounce · validation</span>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="pipeline-connector">
+                <div class="pipeline-node sn2">🧠</div>
+                <div class="pipeline-line"></div>
+              </div>
+              <div class="pipeline-content">
+                <div class="pipeline-step-title">2 · Query Enhancement</div>
+                <div class="pipeline-step-desc">The Query Intelligence module expands domain abbreviations (ml → machine
+                  learning, llm → large language model, cnn → convolutional neural network), removes filler stopwords,
+                  and extracts the most semantically important key concepts. The enhanced query produces richer
+                  embeddings.</div>
+                <span class="pipeline-step-badge ba">50+ abbreviations · domain vocabulary · concept extraction</span>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="pipeline-connector">
+                <div class="pipeline-node sn3">🔢</div>
+                <div class="pipeline-line"></div>
+              </div>
+              <div class="pipeline-content">
+                <div class="pipeline-step-title">3 · Vector Embedding</div>
+                <div class="pipeline-step-desc">The enhanced query is encoded into a 384-dimensional dense vector using
+                  the <strong style="color:var(--teal2)">all-MiniLM-L6-v2</strong> sentence-transformer. The model is
+                  fine-tuned for semantic similarity on 1B+ sentence pairs and normalizes all vectors to unit length.
+                  Embeddings are cached in SQLite to speed up repeated queries.</div>
+                <span class="pipeline-step-badge bt">sentence-transformers · 384-dim · unit-norm · cache</span>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="pipeline-connector">
+                <div class="pipeline-node sn4">🗄</div>
+                <div class="pipeline-line"></div>
+              </div>
+              <div class="pipeline-content">
+                <div class="pipeline-step-title">4 · Corpus Retrieval</div>
+                <div class="pipeline-step-desc">All active documents with pre-computed embeddings are loaded from the
+                  SQLite <em>documents</em> table. Optional category filtering (via the pill buttons) narrows the search
+                  space before scoring. Each document was embedded at indexing time using the same model, guaranteeing
+                  vector space alignment.</div>
+                <span class="pipeline-step-badge bg_">SQLite · async SQLAlchemy · category filter</span>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="pipeline-connector">
+                <div class="pipeline-node sn5">📐</div>
+                <div class="pipeline-line"></div>
+              </div>
+              <div class="pipeline-content">
+                <div class="pipeline-step-title">5 · Cosine Similarity</div>
+                <div class="pipeline-step-desc">Cosine similarity is computed as a dot product between the query vector
+                  and all document vectors (valid since all vectors are L2-normalized to unit length). This yields
+                  scores in [0, 1] — the higher, the more semantically aligned. The computation is fully vectorized: one
+                  numpy matrix multiply scores the entire corpus simultaneously.</div>
+                <span class="pipeline-step-badge bpk">numpy dot product · O(n·d) · vectorized · [0,1] scores</span>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="pipeline-connector">
+                <div class="pipeline-node sn6">🏆</div>
+                <div class="pipeline-line"></div>
+              </div>
+              <div class="pipeline-content">
+                <div class="pipeline-step-title">6 · Top-K Ranking</div>
+                <div class="pipeline-step-desc">Scores are sorted descending, filtered by minimum score threshold
+                  (default 0.05), and the top-K results are sliced. Each result receives a relevance rank (#1 = best
+                  match). Aggregate metrics — max score, average score, category distribution — are computed here for
+                  the stats bar display.</div>
+                <span class="pipeline-step-badge bo">top-k · threshold filter · rank assignment · metrics</span>
+              </div>
+            </div>
+
+            <div class="pipeline-step">
+              <div class="pipeline-connector">
+                <div class="pipeline-node sn7">✨</div>
+                <div class="pipeline-line last"></div>
+              </div>
+              <div class="pipeline-content">
+                <div class="pipeline-step-title">7 · Result Formatting</div>
+                <div class="pipeline-step-desc">Results are enriched: highlight snippets are extracted from sentences
+                  containing query keywords, tags and categories attached, word counts added. The full JSON response
+                  also includes the 7 thinking steps, query suggestions from the intelligence module, and category
+                  distribution — all in a single payload.</div>
+                <span class="pipeline-step-badge bp">snippets · highlights · suggestions · single JSON payload</span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ── Model ── -->
+        <section class="about-section">
+          <h2 class="about-section-title"><span>🤖</span> Embedding Model</h2>
+          <p class="about-section-sub">// all-MiniLM-L6-v2 — optimized for semantic similarity</p>
+          <div class="model-card">
+            <div class="model-card-title">sentence-transformers/all-MiniLM-L6-v2</div>
+            <div class="model-card-sub">Lightweight BERT-variant fine-tuned on 1B+ sentence pairs for semantic textual
+              similarity.</div>
+            <div style="font-size:13px;color:var(--text2);line-height:1.85;margin-bottom:14px;">
+              Maps text to a 384-dimensional vector space where semantically similar texts cluster together. Trained
+              with contrastive learning on NLI, QQP, MSMARCO, and S2ORC datasets. The "L6" = 6 transformer layers — a
+              deliberate tradeoff achieving ~80% of BERT-large quality at 5× the inference speed. All vectors are
+              L2-normalized at output, making cosine similarity equivalent to a simple dot product.
+            </div>
+            <div class="model-stats">
+              <div class="model-stat">
+                <div class="model-stat-label">Architecture</div>
+                <div class="model-stat-value" style="font-size:13px;color:var(--accent3);">BERT-L6</div>
+              </div>
+              <div class="model-stat">
+                <div class="model-stat-label">Output Dim</div>
+                <div class="model-stat-value">384</div>
+              </div>
+              <div class="model-stat">
+                <div class="model-stat-label">Parameters</div>
+                <div class="model-stat-value" style="font-size:13px;">22.7M</div>
+              </div>
+              <div class="model-stat">
+                <div class="model-stat-label">Max Tokens</div>
+                <div class="model-stat-value">256</div>
+              </div>
+              <div class="model-stat">
+                <div class="model-stat-label">SBERT Score</div>
+                <div class="model-stat-value" style="font-size:13px;color:var(--green2);">68.07</div>
+              </div>
+              <div class="model-stat">
+                <div class="model-stat-label">Download Size</div>
+                <div class="model-stat-value" style="font-size:13px;">~90 MB</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Embedding Viz ── -->
+        <section class="about-section">
+          <h2 class="about-section-title"><span>📊</span> How Embeddings Compare</h2>
+          <p class="about-section-sub">// cosine similarity visualization — 384-dimensional semantic vectors</p>
+          <div class="embedding-viz" id="embeddingViz">
+            <div class="emb-title">Vector preview — first 55 of 384 dimensions (height = magnitude, color = direction)
+            </div>
+            <div class="emb-compare" id="embCompareRows"></div>
+          </div>
+          <div style="margin-top:18px;">
+            <div
+              style="font-family:var(--font-mono);font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;font-weight:600;">
+              semantic similarity intuition</div>
+            <table class="sim-table">
+              <thead>
+                <tr>
+                  <th>Phrase A</th>
+                  <th>Phrase B</th>
+                  <th>Score</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>neural networks</td>
+                  <td>deep learning</td>
+                  <td>
+                    <div class="sim-score">
+                      <div class="sim-bar-mini">
+                        <div class="sim-bar-mini-fill" style="width:88%;background:var(--green2)"></div>
+                      </div><span style="color:var(--green2);font-weight:700;">0.88</span>
+                    </div>
+                  </td>
+                  <td style="font-size:12px;color:var(--text3);">Same domain, overlapping concepts</td>
+                </tr>
+                <tr>
+                  <td>transformer attention</td>
+                  <td>self-attention</td>
+                  <td>
+                    <div class="sim-score">
+                      <div class="sim-bar-mini">
+                        <div class="sim-bar-mini-fill" style="width:91%;background:var(--green2)"></div>
+                      </div><span style="color:var(--green2);font-weight:700;">0.91</span>
+                    </div>
+                  </td>
+                  <td style="font-size:12px;color:var(--text3);">Near-synonym technical terms</td>
+                </tr>
+                <tr>
+                  <td>reinforcement learning</td>
+                  <td>reward optimization</td>
+                  <td>
+                    <div class="sim-score">
+                      <div class="sim-bar-mini">
+                        <div class="sim-bar-mini-fill" style="width:74%;background:var(--amber2)"></div>
+                      </div><span style="color:var(--amber2);font-weight:700;">0.74</span>
+                    </div>
+                  </td>
+                  <td style="font-size:12px;color:var(--text3);">Related concept, different phrasing</td>
+                </tr>
+                <tr>
+                  <td>image classification</td>
+                  <td>drug discovery</td>
+                  <td>
+                    <div class="sim-score">
+                      <div class="sim-bar-mini">
+                        <div class="sim-bar-mini-fill" style="width:23%;background:var(--text3)"></div>
+                      </div><span style="color:var(--text3);font-weight:700;">0.23</span>
+                    </div>
+                  </td>
+                  <td style="font-size:12px;color:var(--text3);">Different domains — low similarity</td>
+                </tr>
+                <tr>
+                  <td>backpropagation</td>
+                  <td>quantum physics</td>
+                  <td>
+                    <div class="sim-score">
+                      <div class="sim-bar-mini">
+                        <div class="sim-bar-mini-fill" style="width:8%;background:var(--red)"></div>
+                      </div><span style="color:var(--red);font-weight:700;">0.08</span>
+                    </div>
+                  </td>
+                  <td style="font-size:12px;color:var(--text3);">Completely unrelated — near zero</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ── Tech Stack ── -->
+        <section class="about-section">
+          <h2 class="about-section-title"><span>🛠</span> Technology Stack</h2>
+          <p class="about-section-sub">// every component and its role in the system</p>
+          <div class="tech-grid">
+            <div class="tech-card">
+              <div class="tech-icon">⚡</div>
+              <div>
+                <div class="tech-name">FastAPI</div>
+                <div class="tech-role">Async Python web framework. Handles HTTP routing, dependency injection, and
+                  auto-generates OpenAPI docs at /docs.</div><span class="tech-badge bt">backend · REST API</span>
+              </div>
+            </div>
+            <div class="tech-card">
+              <div class="tech-icon">🗄</div>
+              <div>
+                <div class="tech-name">SQLite + aiosqlite</div>
+                <div class="tech-role">Stores documents, JSON-serialized embeddings, query logs, and embedding cache.
+                  Async driver for non-blocking I/O.</div><span class="tech-badge bg_">vector store · cache ·
+                  logs</span>
+              </div>
+            </div>
+            <div class="tech-card">
+              <div class="tech-icon">🔤</div>
+              <div>
+                <div class="tech-name">sentence-transformers</div>
+                <div class="tech-role">Encodes queries and documents into dense 384-dim vectors using all-MiniLM-L6-v2
+                  fine-tuned for semantic similarity.</div><span class="tech-badge bp">embeddings · ML</span>
+              </div>
+            </div>
+            <div class="tech-card">
+              <div class="tech-icon">🔢</div>
+              <div>
+                <div class="tech-name">NumPy</div>
+                <div class="tech-role">Vectorized cosine similarity via dot product on normalized embeddings. Scores the
+                  entire corpus in one matrix multiply.</div><span class="tech-badge ba">similarity · ranking</span>
+              </div>
+            </div>
+            <div class="tech-card">
+              <div class="tech-icon">🧮</div>
+              <div>
+                <div class="tech-name">SQLAlchemy (async)</div>
+                <div class="tech-role">ORM for Document, QueryLog, EmbeddingCache tables. Uses async sessions for
+                  non-blocking database operations.</div><span class="tech-badge bt">ORM · async</span>
+              </div>
+            </div>
+            <div class="tech-card">
+              <div class="tech-icon">✅</div>
+              <div>
+                <div class="tech-name">Pydantic v2</div>
+                <div class="tech-role">Validates all request/response schemas. Powers FastAPI's automatic type checking
+                  and JSON serialization.</div><span class="tech-badge bo">validation · schemas</span>
+              </div>
+            </div>
+            <div class="tech-card">
+              <div class="tech-icon">🎨</div>
+              <div>
+                <div class="tech-name">Jinja2 Templates</div>
+                <div class="tech-role">Renders the single-page HTML application served from FastAPI. All CSS and JS
+                  bundled in one file.</div><span class="tech-badge bpk">frontend · SPA</span>
+              </div>
+            </div>
+            <div class="tech-card">
+              <div class="tech-icon">🔥</div>
+              <div>
+                <div class="tech-name">Uvicorn ASGI</div>
+                <div class="tech-role">ASGI server running FastAPI. Supports hot-reload in dev mode and async I/O at
+                  production throughput.</div><span class="tech-badge bg_">ASGI · server</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Data Flow ── -->
+        <section class="about-section">
+          <h2 class="about-section-title"><span>🌊</span> Data Flow</h2>
+          <p class="about-section-sub">// from raw text to ranked JSON result</p>
+          <div class="code-block">
+            <span style="color:var(--amber2);">INDEXING TIME</span> (runs once on startup, ~30 seconds)
+            <span style="color:var(--text3);padding-left:24px;display:block;">
+              45 AI/ML documents → title + content concatenated
+              → <span style="color:var(--teal2)">SentenceTransformer.encode(texts, batch_size=16)</span>
+              → 384-dim float32 vectors [N × 384]
+              → <span style="color:var(--teal2)">JSON.dumps(embedding.tolist())</span>
+              → stored in SQLite <span style="color:var(--accent3)">documents.embedding</span> column</span>
+
+            <span style="color:var(--green2);">QUERY TIME</span> (every search, typically &lt;100ms)
+            <span style="color:var(--text3);padding-left:24px;display:block;">
+              user input → <span style="color:var(--teal2)">QueryIntelligence.enhance(query)</span> → enriched_query
+              → <span style="color:var(--teal2)">EmbeddingService.encode_single(enriched_query)</span> → q_vec [384]
+              → SELECT all embeddings FROM documents → doc_vecs [N × 384]
+              → <span style="color:var(--teal2)">scores = numpy.dot(doc_vecs, q_vec)</span> → scores [N]
+              → argsort(desc)[:top_k] → ranked indices
+              → format SearchResult objects + thinking steps
+              → JSON → animated UI response</span>
+          </div>
+        </section>
+
+      </div>
+    </div><!-- /pageAbout -->
+
+    <!-- ══ DETAIL SLIDE-OVER ══ -->
+    <div id="detailOverlay" onclick="handleOverlayClick(event)">
+      <div id="detailPanel">
+        <div class="detail-topbar">
+          <button class="detail-back-btn" onclick="closeDetail()">← Back</button>
+          <span class="detail-topbar-title">Document Detail</span>
+          <button class="detail-close-btn" onclick="closeDetail()" title="Close (Esc)">✕</button>
         </div>
-      </div>
-
-      <div class="pipeline-step">
-        <div class="pipeline-connector"><div class="pipeline-node sn3">🔢</div><div class="pipeline-line"></div></div>
-        <div class="pipeline-content">
-          <div class="pipeline-step-title">3 · Vector Embedding</div>
-          <div class="pipeline-step-desc">The enhanced query is encoded into a 384-dimensional dense vector using the <strong style="color:var(--teal2)">all-MiniLM-L6-v2</strong> sentence-transformer. The model is fine-tuned for semantic similarity on 1B+ sentence pairs and normalizes all vectors to unit length. Embeddings are cached in SQLite to speed up repeated queries.</div>
-          <span class="pipeline-step-badge bt">sentence-transformers · 384-dim · unit-norm · cache</span>
-        </div>
-      </div>
-
-      <div class="pipeline-step">
-        <div class="pipeline-connector"><div class="pipeline-node sn4">🗄</div><div class="pipeline-line"></div></div>
-        <div class="pipeline-content">
-          <div class="pipeline-step-title">4 · Corpus Retrieval</div>
-          <div class="pipeline-step-desc">All active documents with pre-computed embeddings are loaded from the SQLite <em>documents</em> table. Optional category filtering (via the pill buttons) narrows the search space before scoring. Each document was embedded at indexing time using the same model, guaranteeing vector space alignment.</div>
-          <span class="pipeline-step-badge bg_">SQLite · async SQLAlchemy · category filter</span>
-        </div>
-      </div>
-
-      <div class="pipeline-step">
-        <div class="pipeline-connector"><div class="pipeline-node sn5">📐</div><div class="pipeline-line"></div></div>
-        <div class="pipeline-content">
-          <div class="pipeline-step-title">5 · Cosine Similarity</div>
-          <div class="pipeline-step-desc">Cosine similarity is computed as a dot product between the query vector and all document vectors (valid since all vectors are L2-normalized to unit length). This yields scores in [0, 1] — the higher, the more semantically aligned. The computation is fully vectorized: one numpy matrix multiply scores the entire corpus simultaneously.</div>
-          <span class="pipeline-step-badge bpk">numpy dot product · O(n·d) · vectorized · [0,1] scores</span>
-        </div>
-      </div>
-
-      <div class="pipeline-step">
-        <div class="pipeline-connector"><div class="pipeline-node sn6">🏆</div><div class="pipeline-line"></div></div>
-        <div class="pipeline-content">
-          <div class="pipeline-step-title">6 · Top-K Ranking</div>
-          <div class="pipeline-step-desc">Scores are sorted descending, filtered by minimum score threshold (default 0.05), and the top-K results are sliced. Each result receives a relevance rank (#1 = best match). Aggregate metrics — max score, average score, category distribution — are computed here for the stats bar display.</div>
-          <span class="pipeline-step-badge bo">top-k · threshold filter · rank assignment · metrics</span>
-        </div>
-      </div>
-
-      <div class="pipeline-step">
-        <div class="pipeline-connector"><div class="pipeline-node sn7">✨</div><div class="pipeline-line last"></div></div>
-        <div class="pipeline-content">
-          <div class="pipeline-step-title">7 · Result Formatting</div>
-          <div class="pipeline-step-desc">Results are enriched: highlight snippets are extracted from sentences containing query keywords, tags and categories attached, word counts added. The full JSON response also includes the 7 thinking steps, query suggestions from the intelligence module, and category distribution — all in a single payload.</div>
-          <span class="pipeline-step-badge bp">snippets · highlights · suggestions · single JSON payload</span>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ── Model ── -->
-  <section class="about-section">
-    <h2 class="about-section-title"><span>🤖</span> Embedding Model</h2>
-    <p class="about-section-sub">// all-MiniLM-L6-v2 — optimized for semantic similarity</p>
-    <div class="model-card">
-      <div class="model-card-title">sentence-transformers/all-MiniLM-L6-v2</div>
-      <div class="model-card-sub">Lightweight BERT-variant fine-tuned on 1B+ sentence pairs for semantic textual similarity.</div>
-      <div style="font-size:13px;color:var(--text2);line-height:1.85;margin-bottom:14px;">
-        Maps text to a 384-dimensional vector space where semantically similar texts cluster together. Trained with contrastive learning on NLI, QQP, MSMARCO, and S2ORC datasets. The "L6" = 6 transformer layers — a deliberate tradeoff achieving ~80% of BERT-large quality at 5× the inference speed. All vectors are L2-normalized at output, making cosine similarity equivalent to a simple dot product.
-      </div>
-      <div class="model-stats">
-        <div class="model-stat"><div class="model-stat-label">Architecture</div><div class="model-stat-value" style="font-size:13px;color:var(--accent3);">BERT-L6</div></div>
-        <div class="model-stat"><div class="model-stat-label">Output Dim</div><div class="model-stat-value">384</div></div>
-        <div class="model-stat"><div class="model-stat-label">Parameters</div><div class="model-stat-value" style="font-size:13px;">22.7M</div></div>
-        <div class="model-stat"><div class="model-stat-label">Max Tokens</div><div class="model-stat-value">256</div></div>
-        <div class="model-stat"><div class="model-stat-label">SBERT Score</div><div class="model-stat-value" style="font-size:13px;color:var(--green2);">68.07</div></div>
-        <div class="model-stat"><div class="model-stat-label">Download Size</div><div class="model-stat-value" style="font-size:13px;">~90 MB</div></div>
+        <div class="detail-body" id="detailBody"></div>
       </div>
     </div>
-  </section>
 
-  <!-- ── Embedding Viz ── -->
-  <section class="about-section">
-    <h2 class="about-section-title"><span>📊</span> How Embeddings Compare</h2>
-    <p class="about-section-sub">// cosine similarity visualization — 384-dimensional semantic vectors</p>
-    <div class="embedding-viz" id="embeddingViz">
-      <div class="emb-title">Vector preview — first 55 of 384 dimensions (height = magnitude, color = direction)</div>
-      <div class="emb-compare" id="embCompareRows"></div>
-    </div>
-    <div style="margin-top:18px;">
-      <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;font-weight:600;">semantic similarity intuition</div>
-      <table class="sim-table">
-        <thead><tr><th>Phrase A</th><th>Phrase B</th><th>Score</th><th>Reason</th></tr></thead>
-        <tbody>
-          <tr><td>neural networks</td><td>deep learning</td><td><div class="sim-score"><div class="sim-bar-mini"><div class="sim-bar-mini-fill" style="width:88%;background:var(--green2)"></div></div><span style="color:var(--green2);font-weight:700;">0.88</span></div></td><td style="font-size:12px;color:var(--text3);">Same domain, overlapping concepts</td></tr>
-          <tr><td>transformer attention</td><td>self-attention</td><td><div class="sim-score"><div class="sim-bar-mini"><div class="sim-bar-mini-fill" style="width:91%;background:var(--green2)"></div></div><span style="color:var(--green2);font-weight:700;">0.91</span></div></td><td style="font-size:12px;color:var(--text3);">Near-synonym technical terms</td></tr>
-          <tr><td>reinforcement learning</td><td>reward optimization</td><td><div class="sim-score"><div class="sim-bar-mini"><div class="sim-bar-mini-fill" style="width:74%;background:var(--amber2)"></div></div><span style="color:var(--amber2);font-weight:700;">0.74</span></div></td><td style="font-size:12px;color:var(--text3);">Related concept, different phrasing</td></tr>
-          <tr><td>image classification</td><td>drug discovery</td><td><div class="sim-score"><div class="sim-bar-mini"><div class="sim-bar-mini-fill" style="width:23%;background:var(--text3)"></div></div><span style="color:var(--text3);font-weight:700;">0.23</span></div></td><td style="font-size:12px;color:var(--text3);">Different domains — low similarity</td></tr>
-          <tr><td>backpropagation</td><td>quantum physics</td><td><div class="sim-score"><div class="sim-bar-mini"><div class="sim-bar-mini-fill" style="width:8%;background:var(--red)"></div></div><span style="color:var(--red);font-weight:700;">0.08</span></div></td><td style="font-size:12px;color:var(--text3);">Completely unrelated — near zero</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <footer>
+      <div class="container">
+        NeuralSearch &bull; domain-specific IR system &bull; built with <span>FastAPI + SQLite +
+          sentence-transformers</span>
+      </div>
+    </footer>
 
-  <!-- ── Tech Stack ── -->
-  <section class="about-section">
-    <h2 class="about-section-title"><span>🛠</span> Technology Stack</h2>
-    <p class="about-section-sub">// every component and its role in the system</p>
-    <div class="tech-grid">
-      <div class="tech-card"><div class="tech-icon">⚡</div><div><div class="tech-name">FastAPI</div><div class="tech-role">Async Python web framework. Handles HTTP routing, dependency injection, and auto-generates OpenAPI docs at /docs.</div><span class="tech-badge bt">backend · REST API</span></div></div>
-      <div class="tech-card"><div class="tech-icon">🗄</div><div><div class="tech-name">SQLite + aiosqlite</div><div class="tech-role">Stores documents, JSON-serialized embeddings, query logs, and embedding cache. Async driver for non-blocking I/O.</div><span class="tech-badge bg_">vector store · cache · logs</span></div></div>
-      <div class="tech-card"><div class="tech-icon">🔤</div><div><div class="tech-name">sentence-transformers</div><div class="tech-role">Encodes queries and documents into dense 384-dim vectors using all-MiniLM-L6-v2 fine-tuned for semantic similarity.</div><span class="tech-badge bp">embeddings · ML</span></div></div>
-      <div class="tech-card"><div class="tech-icon">🔢</div><div><div class="tech-name">NumPy</div><div class="tech-role">Vectorized cosine similarity via dot product on normalized embeddings. Scores the entire corpus in one matrix multiply.</div><span class="tech-badge ba">similarity · ranking</span></div></div>
-      <div class="tech-card"><div class="tech-icon">🧮</div><div><div class="tech-name">SQLAlchemy (async)</div><div class="tech-role">ORM for Document, QueryLog, EmbeddingCache tables. Uses async sessions for non-blocking database operations.</div><span class="tech-badge bt">ORM · async</span></div></div>
-      <div class="tech-card"><div class="tech-icon">✅</div><div><div class="tech-name">Pydantic v2</div><div class="tech-role">Validates all request/response schemas. Powers FastAPI's automatic type checking and JSON serialization.</div><span class="tech-badge bo">validation · schemas</span></div></div>
-      <div class="tech-card"><div class="tech-icon">🎨</div><div><div class="tech-name">Jinja2 Templates</div><div class="tech-role">Renders the single-page HTML application served from FastAPI. All CSS and JS bundled in one file.</div><span class="tech-badge bpk">frontend · SPA</span></div></div>
-      <div class="tech-card"><div class="tech-icon">🔥</div><div><div class="tech-name">Uvicorn ASGI</div><div class="tech-role">ASGI server running FastAPI. Supports hot-reload in dev mode and async I/O at production throughput.</div><span class="tech-badge bg_">ASGI · server</span></div></div>
-    </div>
-  </section>
+  </div><!-- /app -->
+  <div id="toast"></div>
 
-  <!-- ── Data Flow ── -->
-  <section class="about-section">
-    <h2 class="about-section-title"><span>🌊</span> Data Flow</h2>
-    <p class="about-section-sub">// from raw text to ranked JSON result</p>
-    <div class="code-block">
-<span style="color:var(--amber2);">INDEXING TIME</span>  (runs once on startup, ~30 seconds)
-<span style="color:var(--text3);padding-left:24px;display:block;">
-45 AI/ML documents  →  title + content concatenated
-  →  <span style="color:var(--teal2)">SentenceTransformer.encode(texts, batch_size=16)</span>
-  →  384-dim float32 vectors [N × 384]
-  →  <span style="color:var(--teal2)">JSON.dumps(embedding.tolist())</span>
-  →  stored in SQLite <span style="color:var(--accent3)">documents.embedding</span> column</span>
-
-<span style="color:var(--green2);">QUERY TIME</span>  (every search, typically &lt;100ms)
-<span style="color:var(--text3);padding-left:24px;display:block;">
-user input  →  <span style="color:var(--teal2)">QueryIntelligence.enhance(query)</span>  →  enriched_query
-  →  <span style="color:var(--teal2)">EmbeddingService.encode_single(enriched_query)</span>  →  q_vec [384]
-  →  SELECT all embeddings FROM documents  →  doc_vecs [N × 384]
-  →  <span style="color:var(--teal2)">scores = numpy.dot(doc_vecs, q_vec)</span>  →  scores [N]
-  →  argsort(desc)[:top_k]  →  ranked indices
-  →  format SearchResult objects + thinking steps
-  →  JSON  →  animated UI response</span>
-    </div>
-  </section>
-
-</div>
-</div><!-- /pageAbout -->
-
-<!-- ══ DETAIL SLIDE-OVER ══ -->
-<div id="detailOverlay" onclick="handleOverlayClick(event)">
-  <div id="detailPanel">
-    <div class="detail-topbar">
-      <button class="detail-back-btn" onclick="closeDetail()">← Back</button>
-      <span class="detail-topbar-title">Document Detail</span>
-      <button class="detail-close-btn" onclick="closeDetail()" title="Close (Esc)">✕</button>
-    </div>
-    <div class="detail-body" id="detailBody"></div>
-  </div>
-</div>
-
-<footer>
-  <div class="container">
-    NeuralSearch &bull; domain-specific IR system &bull; built with <span>FastAPI + SQLite + sentence-transformers</span>
-  </div>
-</footer>
-
-</div><!-- /app -->
-<div id="toast"></div>
-
-<!-- ══════════════════════════════════════════════════════════════
+  <!-- ══════════════════════════════════════════════════════════════
      JAVASCRIPT
 ══════════════════════════════════════════════════════════════════ -->
-<script>
-'use strict';
-const $ = id => document.getElementById(id);
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
 
-// ── State ─────────────────────────────────────────────────────────────────────
-const S = {
-  query: '', category: '', topK: 10,
-  isLoading: false, debounceTimer: null, suggestTimer: null,
-  thinkingCollapsed: false,
-};
+    // ── State ─────────────────────────────────────────────────────────────────────
+    const S = {
+      query: '', category: '', topK: 10,
+      isLoading: false, debounceTimer: null, suggestTimer: null,
+      thinkingCollapsed: false,
+    };
 
-// ── DOM refs ──────────────────────────────────────────────────────────────────
-const searchInput     = $('searchInput');
-const searchBarEl     = $('searchBarEl');
-const clearBtn        = $('clearBtn');
-const searchBtn       = $('searchBtn');
-const suggestDropdown = $('suggestionsDropdown');
-const thinkingPanel   = $('thinkingPanel');
-const thinkingSteps   = $('thinkingSteps');
-const thinkingTitle   = $('thinkingTitle');
-const thinkingHeader  = $('thinkingHeader');
-const statsBar        = $('statsBar');
-const resultsSection  = $('resultsSection');
-const categoryPills   = $('categoryPills');
-const topKSelect      = $('topKSelect');
-const debounceHint    = $('debounceHint');
-const suggestionsBar  = $('suggestionsBar');
-const catDistribution = $('catDistribution');
-const catDistList     = $('catDistList');
-const toast           = $('toast');
-const activeCatBadge  = $('activeCatBadge');
-const activeCatText   = $('activeCatText');
-const activeCatClear  = $('activeCatClear');
-const detailOverlay   = $('detailOverlay');
-const detailBody      = $('detailBody');
-const topNav          = $('topNav');
+    // ── DOM refs ──────────────────────────────────────────────────────────────────
+    const searchInput = $('searchInput');
+    const searchBarEl = $('searchBarEl');
+    const clearBtn = $('clearBtn');
+    const searchBtn = $('searchBtn');
+    const suggestDropdown = $('suggestionsDropdown');
+    const thinkingPanel = $('thinkingPanel');
+    const thinkingSteps = $('thinkingSteps');
+    const thinkingTitle = $('thinkingTitle');
+    const thinkingHeader = $('thinkingHeader');
+    const statsBar = $('statsBar');
+    const resultsSection = $('resultsSection');
+    const categoryPills = $('categoryPills');
+    const topKSelect = $('topKSelect');
+    const debounceHint = $('debounceHint');
+    const suggestionsBar = $('suggestionsBar');
+    const catDistribution = $('catDistribution');
+    const catDistList = $('catDistList');
+    const toast = $('toast');
+    const activeCatBadge = $('activeCatBadge');
+    const activeCatText = $('activeCatText');
+    const activeCatClear = $('activeCatClear');
+    const detailOverlay = $('detailOverlay');
+    const detailBody = $('detailBody');
+    const topNav = $('topNav');
 
-// ── Init ──────────────────────────────────────────────────────────────────────
-(async function init() {
-  await loadCategories();
-  searchInput.focus();
-  setupEmbeddingViz();
-  loadAboutStats();
-  
-  // Scroll listener for nav
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 20) topNav.classList.add('scrolled');
-    else topNav.classList.remove('scrolled');
-  });
-})();
+    // ── Init ──────────────────────────────────────────────────────────────────────
+    (async function init() {
+      await loadCategories();
+      searchInput.focus();
+      setupEmbeddingViz();
+      loadAboutStats();
 
-// ── Page navigation ───────────────────────────────────────────────────────────
-function showPage(name) {
-  document.querySelectorAll('.page').forEach(p => {
-    p.classList.remove('active');
-  });
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  const pid = 'page' + name[0].toUpperCase() + name.slice(1);
-  const tid = 'tab'  + name[0].toUpperCase() + name.slice(1);
-  $(pid).classList.add('active');
-  $(tid).classList.add('active');
-  if (name === 'about') { loadAboutStats(); animateAboutCatBars(); }
-}
+      // Scroll listener for nav
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 20) topNav.classList.add('scrolled');
+        else topNav.classList.remove('scrolled');
+      });
+    })();
 
-// ── Category pills ────────────────────────────────────────────────────────────
-async function loadCategories() {
-  try {
-    const cats = await fetch('/api/corpus/categories').then(r => r.json());
-    cats.forEach(({ category }) => {
-      const pill = document.createElement('div');
-      pill.className = 'pill'; pill.textContent = category; pill.dataset.cat = category;
-      pill.addEventListener('click', () => selectCategory(category, pill));
-      categoryPills.appendChild(pill);
+    // ── Page navigation ───────────────────────────────────────────────────────────
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => {
+        p.classList.remove('active');
+      });
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      const pid = 'page' + name[0].toUpperCase() + name.slice(1);
+      const tid = 'tab' + name[0].toUpperCase() + name.slice(1);
+      $(pid).classList.add('active');
+      $(tid).classList.add('active');
+      if (name === 'about') { loadAboutStats(); animateAboutCatBars(); }
+    }
+
+    // ── Category pills ────────────────────────────────────────────────────────────
+    async function loadCategories() {
+      try {
+        const cats = await fetch('/api/corpus/categories').then(r => r.json());
+        cats.forEach(({ category }) => {
+          const pill = document.createElement('div');
+          pill.className = 'pill'; pill.textContent = category; pill.dataset.cat = category;
+          pill.addEventListener('click', () => selectCategory(category, pill));
+          categoryPills.appendChild(pill);
+        });
+      } catch (e) { console.warn('categories load failed', e); }
+    }
+
+    function selectCategory(cat, el) {
+      S.category = cat;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+
+      if (cat) {
+        // Show badge inside search bar
+        activeCatText.textContent = cat;
+        activeCatBadge.classList.add('visible');
+        searchBarEl.classList.add('cat-filter-active');
+        // Update placeholder
+        searchInput.placeholder = `Search within "${cat}"...`;
+      } else {
+        activeCatBadge.classList.remove('visible');
+        searchBarEl.classList.remove('cat-filter-active');
+        searchInput.placeholder = 'Search transformers, neural networks, reinforcement learning...';
+      }
+
+      if (S.query.trim()) performSearch();
+    }
+
+    activeCatClear.addEventListener('click', e => {
+      e.stopPropagation();
+      const allPill = document.querySelector('.pill[data-cat=""]');
+      if (allPill) selectCategory('', allPill);
     });
-  } catch(e) { console.warn('categories load failed', e); }
-}
 
-function selectCategory(cat, el) {
-  S.category = cat;
-  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-  el.classList.add('active');
+    // ── Input events ──────────────────────────────────────────────────────────────
+    searchInput.addEventListener('input', () => {
+      const val = searchInput.value;
+      S.query = val;
+      clearBtn.classList.toggle('visible', val.length > 0);
 
-  if (cat) {
-    // Show badge inside search bar
-    activeCatText.textContent = cat;
-    activeCatBadge.classList.add('visible');
-    searchBarEl.classList.add('cat-filter-active');
-    // Update placeholder
-    searchInput.placeholder = `Search within "${cat}"...`;
-  } else {
-    activeCatBadge.classList.remove('visible');
-    searchBarEl.classList.remove('cat-filter-active');
-    searchInput.placeholder = 'Search transformers, neural networks, reinforcement learning...';
-  }
+      clearTimeout(S.suggestTimer);
+      if (val.trim().length >= 2) S.suggestTimer = setTimeout(() => fetchSuggestions(val), 280);
+      else hideSuggestions();
 
-  if (S.query.trim()) performSearch();
-}
-
-activeCatClear.addEventListener('click', e => {
-  e.stopPropagation();
-  const allPill = document.querySelector('.pill[data-cat=""]');
-  if (allPill) selectCategory('', allPill);
-});
-
-// ── Input events ──────────────────────────────────────────────────────────────
-searchInput.addEventListener('input', () => {
-  const val = searchInput.value;
-  S.query = val;
-  clearBtn.classList.toggle('visible', val.length > 0);
-
-  clearTimeout(S.suggestTimer);
-  if (val.trim().length >= 2) S.suggestTimer = setTimeout(() => fetchSuggestions(val), 280);
-  else hideSuggestions();
-
-  const wordCount = val.trim().split(/\s+/).filter(Boolean).length;
-  clearTimeout(S.debounceTimer);
-  if (wordCount >= 2) {
-    debounceHint.textContent = '⟳ searching in 600ms...';
-    debounceHint.classList.add('active');
-    S.debounceTimer = setTimeout(() => {
-      debounceHint.textContent = '';
-      debounceHint.classList.remove('active');
-      performSearch();
-    }, 600);
-  } else if (wordCount === 1) {
-    debounceHint.textContent = 'type one more word to trigger live search';
-    debounceHint.classList.remove('active');
-  } else {
-    debounceHint.textContent = 'type 2+ words to trigger live search';
-    debounceHint.classList.remove('active');
-  }
-});
-
-searchInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    clearTimeout(S.debounceTimer);
-    debounceHint.textContent = ''; debounceHint.classList.remove('active');
-    hideSuggestions(); performSearch();
-  }
-  if (e.key === 'Escape') hideSuggestions();
-});
-
-clearBtn.addEventListener('click', () => {
-  searchInput.value = ''; S.query = '';
-  clearBtn.classList.remove('visible');
-  hideSuggestions(); resetUI(); searchInput.focus();
-});
-
-searchBtn.addEventListener('click', () => {
-  clearTimeout(S.debounceTimer); hideSuggestions(); performSearch();
-});
-
-topKSelect.addEventListener('change', () => {
-  S.topK = parseInt(topKSelect.value);
-  if (S.query.trim()) performSearch();
-});
-
-document.addEventListener('click', e => {
-  if (!e.target.closest('.search-wrapper')) hideSuggestions();
-});
-
-// ── Suggestions dropdown ──────────────────────────────────────────────────────
-async function fetchSuggestions(q) {
-  try {
-    const data = await fetch(`/api/suggestions?q=${encodeURIComponent(q)}&max=6`).then(r => r.json());
-    renderDropdownSuggestions(data.suggestions || []);
-  } catch {}
-}
-function renderDropdownSuggestions(items) {
-  if (!items.length) { hideSuggestions(); return; }
-  suggestDropdown.innerHTML = items.map(s => `<div class="suggestion-item" data-val="${escHtml(s)}"><span class="suggestion-icon">⤷</span><span>${escHtml(s)}</span></div>`).join('');
-  suggestDropdown.querySelectorAll('.suggestion-item').forEach(el => {
-    el.addEventListener('click', () => {
-      searchInput.value = el.dataset.val; S.query = el.dataset.val;
-      clearBtn.classList.add('visible'); hideSuggestions(); performSearch();
+      const wordCount = val.trim().split(/\s+/).filter(Boolean).length;
+      clearTimeout(S.debounceTimer);
+      if (wordCount >= 2) {
+        debounceHint.textContent = '⟳ searching in 600ms...';
+        debounceHint.classList.add('active');
+        S.debounceTimer = setTimeout(() => {
+          debounceHint.textContent = '';
+          debounceHint.classList.remove('active');
+          performSearch();
+        }, 600);
+      } else if (wordCount === 1) {
+        debounceHint.textContent = 'type one more word to trigger live search';
+        debounceHint.classList.remove('active');
+      } else {
+        debounceHint.textContent = 'type 2+ words to trigger live search';
+        debounceHint.classList.remove('active');
+      }
     });
-  });
-  suggestDropdown.classList.add('visible');
-}
-function hideSuggestions() { suggestDropdown.classList.remove('visible'); }
 
-// ── Thinking panel ────────────────────────────────────────────────────────────
-thinkingHeader.addEventListener('click', () => {
-  S.thinkingCollapsed = !S.thinkingCollapsed;
-  thinkingPanel.classList.toggle('thinking-panel-collapsed', S.thinkingCollapsed);
-});
-function showThinkingPanel() {
-  thinkingPanel.classList.add('visible'); thinkingSteps.innerHTML = '';
-  thinkingTitle.textContent = 'Processing Query...';
-  S.thinkingCollapsed = false;
-  thinkingPanel.classList.remove('thinking-panel-collapsed');
-}
-function revealThinkingStep(step, delay) {
-  return new Promise(resolve => {
-    setTimeout(() => {
-      const el = document.createElement('div');
-      el.className = 'thinking-step';
-      const statusHTML = step.status === 'complete'
-        ? `<div class="step-status complete">✓</div>`
-        : step.status === 'error'
-        ? `<div class="step-status error">✕</div>`
-        : `<div class="step-status processing"><div class="processing-ring"></div></div>`;
-      const dur = step.duration_ms !== null ? `${step.duration_ms}ms` : '';
-      el.innerHTML = `${statusHTML}<div class="step-content"><div class="step-name">${escHtml(step.step_name)}</div><div class="step-description">${escHtml(step.description)}</div></div><div class="step-duration">${dur}</div>`;
-      thinkingSteps.appendChild(el);
-      requestAnimationFrame(() => el.classList.add('revealed'));
-      resolve();
-    }, delay);
-  });
-}
-async function animateThinkingSteps(steps) {
-  for (let i = 0; i < steps.length; i++) await revealThinkingStep(steps[i], i * 180);
-  thinkingTitle.textContent = `✓ Analysis Complete (${steps.length} steps)`;
-}
-
-// ── Core search ───────────────────────────────────────────────────────────────
-async function performSearch() {
-  const q = S.query.trim();
-  if (!q) { resetUI(); return; }
-  if (S.isLoading) return;
-  S.isLoading = true;
-  searchBtn.textContent = '⟳';
-  searchBtn.style.animation = 'spin 1s linear infinite';
-  showThinkingPanel(); showSkeletons(); hideStats();
-  try {
-    const res = await fetch('/api/search', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: q, top_k: S.topK, category_filter: S.category || null, min_score: 0.05 }),
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(S.debounceTimer);
+        debounceHint.textContent = ''; debounceHint.classList.remove('active');
+        hideSuggestions(); performSearch();
+      }
+      if (e.key === 'Escape') hideSuggestions();
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    await animateThinkingSteps(data.thinking_steps || []);
-    renderResults(data);
-    renderStats(data);
-    renderSuggestionChips(data.query_suggestions || []);
-    renderCatDistribution(data.category_distribution || {});
-  } catch (err) {
-    showError(err.message);
-  } finally {
-    S.isLoading = false;
-    searchBtn.textContent = '→';
-    searchBtn.style.animation = '';
-  }
-}
 
-// ── Render results ────────────────────────────────────────────────────────────
-function renderResults(data) {
-  const { results } = data;
-  if (!results || !results.length) {
-    resultsSection.innerHTML = `<div class="empty-state"><div class="empty-icon">🔭</div><div class="empty-title">No results found</div><div class="empty-hint">Try different keywords or broader terms</div></div>`;
-    return;
-  }
-  const header = `<div class="results-header"><span class="results-title">Search Results</span><span class="results-count">${results.length} of ${data.total_results} results</span></div>`;
-  const cards = results.map((r, i) => renderCard(r, i)).join('');
-  resultsSection.innerHTML = `${header}<div class="results-grid">${cards}</div>`;
-  // Wire click-to-detail
-  resultsSection.querySelectorAll('.result-card').forEach((el, i) => {
-    el.addEventListener('click', e => {
-      if (e.target.classList.contains('tag')) return;
-      openDetail(results[i]);
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = ''; S.query = '';
+      clearBtn.classList.remove('visible');
+      hideSuggestions(); resetUI(); searchInput.focus();
     });
-  });
-  results.forEach((r, i) => setTimeout(() => animateScoreRing(r.id, r.similarity_score), 100 + i * 60));
-}
 
-function renderCard(r, idx) {
-  const score = (r.similarity_score * 100).toFixed(1);
-  const tags  = (r.tags || []).slice(0, 4).map(t => `<span class="tag">${escHtml(t)}</span>`).join('');
-  const subc  = r.subcategory ? `<span class="subcategory-badge">/ ${escHtml(r.subcategory)}</span>` : '';
-  return `<div class="result-card" style="animation-delay:${idx * 0.06}s">
+    searchBtn.addEventListener('click', () => {
+      clearTimeout(S.debounceTimer); hideSuggestions(); performSearch();
+    });
+
+    topKSelect.addEventListener('change', () => {
+      S.topK = parseInt(topKSelect.value);
+      if (S.query.trim()) performSearch();
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search-wrapper')) hideSuggestions();
+    });
+
+    // ── Suggestions dropdown ──────────────────────────────────────────────────────
+    async function fetchSuggestions(q) {
+      try {
+        const data = await fetch(`/api/suggestions?q=${encodeURIComponent(q)}&max=6`).then(r => r.json());
+        renderDropdownSuggestions(data.suggestions || []);
+      } catch { }
+    }
+    function renderDropdownSuggestions(items) {
+      if (!items.length) { hideSuggestions(); return; }
+      suggestDropdown.innerHTML = items.map(s => `<div class="suggestion-item" data-val="${escHtml(s)}"><span class="suggestion-icon">⤷</span><span>${escHtml(s)}</span></div>`).join('');
+      suggestDropdown.querySelectorAll('.suggestion-item').forEach(el => {
+        el.addEventListener('click', () => {
+          searchInput.value = el.dataset.val; S.query = el.dataset.val;
+          clearBtn.classList.add('visible'); hideSuggestions(); performSearch();
+        });
+      });
+      suggestDropdown.classList.add('visible');
+    }
+    function hideSuggestions() { suggestDropdown.classList.remove('visible'); }
+
+    // ── Thinking panel ────────────────────────────────────────────────────────────
+    thinkingHeader.addEventListener('click', () => {
+      S.thinkingCollapsed = !S.thinkingCollapsed;
+      thinkingPanel.classList.toggle('thinking-panel-collapsed', S.thinkingCollapsed);
+    });
+    function showThinkingPanel() {
+      thinkingPanel.classList.add('visible'); thinkingSteps.innerHTML = '';
+      thinkingTitle.textContent = 'Processing Query...';
+      S.thinkingCollapsed = false;
+      thinkingPanel.classList.remove('thinking-panel-collapsed');
+    }
+    function revealThinkingStep(step, delay) {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          const el = document.createElement('div');
+          el.className = 'thinking-step';
+          const statusHTML = step.status === 'complete'
+            ? `<div class="step-status complete">✓</div>`
+            : step.status === 'error'
+              ? `<div class="step-status error">✕</div>`
+              : `<div class="step-status processing"><div class="processing-ring"></div></div>`;
+          const dur = step.duration_ms !== null ? `${step.duration_ms}ms` : '';
+          el.innerHTML = `${statusHTML}<div class="step-content"><div class="step-name">${escHtml(step.step_name)}</div><div class="step-description">${escHtml(step.description)}</div></div><div class="step-duration">${dur}</div>`;
+          thinkingSteps.appendChild(el);
+          requestAnimationFrame(() => el.classList.add('revealed'));
+          resolve();
+        }, delay);
+      });
+    }
+    async function animateThinkingSteps(steps) {
+      for (let i = 0; i < steps.length; i++) await revealThinkingStep(steps[i], i * 180);
+      thinkingTitle.textContent = `✓ Analysis Complete (${steps.length} steps)`;
+    }
+
+    // ── Core search ───────────────────────────────────────────────────────────────
+    async function performSearch() {
+      const q = S.query.trim();
+      if (!q) { resetUI(); return; }
+      if (S.isLoading) return;
+      S.isLoading = true;
+      searchBtn.textContent = '⟳';
+      searchBtn.style.animation = 'spin 1s linear infinite';
+      showThinkingPanel(); showSkeletons(); hideStats();
+      try {
+        const res = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: q, top_k: S.topK, category_filter: S.category || null, min_score: 0.05 }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        await animateThinkingSteps(data.thinking_steps || []);
+        renderResults(data);
+        renderStats(data);
+        renderSuggestionChips(data.query_suggestions || []);
+        renderCatDistribution(data.category_distribution || {});
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        S.isLoading = false;
+        searchBtn.textContent = '→';
+        searchBtn.style.animation = '';
+      }
+    }
+
+    // ── Render results ────────────────────────────────────────────────────────────
+    function renderResults(data) {
+      const { results } = data;
+      if (!results || !results.length) {
+        resultsSection.innerHTML = `<div class="empty-state"><div class="empty-icon">🔭</div><div class="empty-title">No results found</div><div class="empty-hint">Try different keywords or broader terms</div></div>`;
+        return;
+      }
+      const header = `<div class="results-header"><span class="results-title">Search Results</span><span class="results-count">${results.length} of ${data.total_results} results</span></div>`;
+      const cards = results.map((r, i) => renderCard(r, i)).join('');
+      resultsSection.innerHTML = `${header}<div class="results-grid">${cards}</div>`;
+      // Wire click-to-detail
+      resultsSection.querySelectorAll('.result-card').forEach((el, i) => {
+        el.addEventListener('click', e => {
+          if (e.target.classList.contains('tag')) return;
+          openDetail(results[i]);
+        });
+      });
+      results.forEach((r, i) => setTimeout(() => animateScoreRing(r.id, r.similarity_score), 100 + i * 60));
+    }
+
+    function renderCard(r, idx) {
+      const score = (r.similarity_score * 100).toFixed(1);
+      const tags = (r.tags || []).slice(0, 4).map(t => `<span class="tag">${escHtml(t)}</span>`).join('');
+      const subc = r.subcategory ? `<span class="subcategory-badge">/ ${escHtml(r.subcategory)}</span>` : '';
+      return `<div class="result-card" style="animation-delay:${idx * 0.06}s">
     <div class="card-click-hint">click to expand →</div>
     <div class="card-top">
       <div class="rank-badge">#${r.relevance_rank}</div>
@@ -1823,25 +3299,25 @@ function renderCard(r, idx) {
     ${r.highlight_snippet ? `<p class="card-snippet">${escHtml(r.highlight_snippet)}</p>` : ''}
     <div class="card-footer">${tags}<div class="card-footer-right">${r.word_count} words</div></div>
   </div>`;
-}
+    }
 
-function animateScoreRing(docId, score) {
-  const ring = document.getElementById(`ring-${docId}`);
-  if (ring) ring.style.strokeDashoffset = 126 * (1 - score);
-}
+    function animateScoreRing(docId, score) {
+      const ring = document.getElementById(`ring-${docId}`);
+      if (ring) ring.style.strokeDashoffset = 126 * (1 - score);
+    }
 
-// ── Detail panel ──────────────────────────────────────────────────────────────
-function openDetail(r) {
-  const scorePct  = (r.similarity_score * 100).toFixed(2);
-  const scoreCls  = r.similarity_score >= 0.6 ? 'high' : r.similarity_score >= 0.35 ? 'medium' : 'low';
-  const scoreLabel= r.similarity_score >= 0.6 ? 'High Relevance' : r.similarity_score >= 0.35 ? 'Medium Relevance' : 'Low Relevance';
-  const tags      = (r.tags || []).map(t => `<span class="detail-tag">${escHtml(t)}</span>`).join('');
-  const subc      = r.subcategory ? `<span class="detail-subcat">→ ${escHtml(r.subcategory)}</span>` : '';
-  const simBar    = Math.round(r.similarity_score * 100);
-  const rankBar   = Math.round(Math.max(0, 1 - (r.relevance_rank - 1) / 10) * 100);
-  const wordBar   = Math.min(100, Math.round(r.word_count / 5));
+    // ── Detail panel ──────────────────────────────────────────────────────────────
+    function openDetail(r) {
+      const scorePct = (r.similarity_score * 100).toFixed(2);
+      const scoreCls = r.similarity_score >= 0.6 ? 'high' : r.similarity_score >= 0.35 ? 'medium' : 'low';
+      const scoreLabel = r.similarity_score >= 0.6 ? 'High Relevance' : r.similarity_score >= 0.35 ? 'Medium Relevance' : 'Low Relevance';
+      const tags = (r.tags || []).map(t => `<span class="detail-tag">${escHtml(t)}</span>`).join('');
+      const subc = r.subcategory ? `<span class="detail-subcat">→ ${escHtml(r.subcategory)}</span>` : '';
+      const simBar = Math.round(r.similarity_score * 100);
+      const rankBar = Math.round(Math.max(0, 1 - (r.relevance_rank - 1) / 10) * 100);
+      const wordBar = Math.min(100, Math.round(r.word_count / 5));
 
-  detailBody.innerHTML = `
+      detailBody.innerHTML = `
     <div class="detail-rank-row">
       <span class="detail-rank-badge">Rank #${r.relevance_rank}</span>
       <span class="detail-score-pill detail-score-${scoreCls}">${scorePct}% · ${scoreLabel}</span>
@@ -1866,150 +3342,151 @@ function openDetail(r) {
     ${r.source ? `<div class="detail-section-title">Source</div><div class="detail-source">${escHtml(r.source)}</div>` : ''}
   `;
 
-  detailOverlay.classList.add('visible');
-  document.body.style.overflow = 'hidden';
-  setTimeout(() => {
-    const s1 = $('sbSim');  if (s1) s1.style.width  = simBar + '%';
-    const s2 = $('sbRank'); if (s2) s2.style.width  = rankBar + '%';
-    const s3 = $('sbWord'); if (s3) s3.style.width  = wordBar + '%';
-  }, 150);
-}
+      detailOverlay.classList.add('visible');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => {
+        const s1 = $('sbSim'); if (s1) s1.style.width = simBar + '%';
+        const s2 = $('sbRank'); if (s2) s2.style.width = rankBar + '%';
+        const s3 = $('sbWord'); if (s3) s3.style.width = wordBar + '%';
+      }, 150);
+    }
 
-function closeDetail() {
-  detailOverlay.classList.remove('visible');
-  document.body.style.overflow = '';
-}
-function handleOverlayClick(e) { if (e.target === detailOverlay) closeDetail(); }
+    function closeDetail() {
+      detailOverlay.classList.remove('visible');
+      document.body.style.overflow = '';
+    }
+    function handleOverlayClick(e) { if (e.target === detailOverlay) closeDetail(); }
 
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    if (detailOverlay.classList.contains('visible')) closeDetail();
-    else hideSuggestions();
-  }
-});
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (detailOverlay.classList.contains('visible')) closeDetail();
+        else hideSuggestions();
+      }
+    });
 
-// ── Stats & distributions ─────────────────────────────────────────────────────
-function renderStats(data) {
-  $('statResults').textContent = data.total_results;
-  $('statTime').textContent    = `${data.search_time_ms.toFixed(0)}ms`;
-  $('statScore').textContent   = data.max_similarity.toFixed(3);
-  $('statQuery').textContent   = data.enhanced_query || data.query;
-  statsBar.classList.add('visible');
-}
-function hideStats() { statsBar.classList.remove('visible'); }
+    // ── Stats & distributions ─────────────────────────────────────────────────────
+    function renderStats(data) {
+      $('statResults').textContent = data.total_results;
+      $('statTime').textContent = `${data.search_time_ms.toFixed(0)}ms`;
+      $('statScore').textContent = data.max_similarity.toFixed(3);
+      $('statQuery').textContent = data.enhanced_query || data.query;
+      statsBar.classList.add('visible');
+    }
+    function hideStats() { statsBar.classList.remove('visible'); }
 
-function renderCatDistribution(dist) {
-  const entries = Object.entries(dist).sort((a,b)=>b[1]-a[1]);
-  if (!entries.length) { catDistribution.classList.remove('visible'); return; }
-  const max = entries[0][1];
-  catDistList.innerHTML = entries.map(([cat,count]) => {
-    const pct = Math.round(count/max*100);
-    return `<div class="cat-bar-item"><div class="cat-bar-label">${escHtml(cat)}</div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:0%" data-target="${pct}"></div></div><div class="cat-bar-count">${count}</div></div>`;
-  }).join('');
-  catDistribution.classList.add('visible');
-  setTimeout(() => catDistList.querySelectorAll('.cat-bar-fill').forEach(b => b.style.width = b.dataset.target + '%'), 100);
-}
+    function renderCatDistribution(dist) {
+      const entries = Object.entries(dist).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) { catDistribution.classList.remove('visible'); return; }
+      const max = entries[0][1];
+      catDistList.innerHTML = entries.map(([cat, count]) => {
+        const pct = Math.round(count / max * 100);
+        return `<div class="cat-bar-item"><div class="cat-bar-label">${escHtml(cat)}</div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:0%" data-target="${pct}"></div></div><div class="cat-bar-count">${count}</div></div>`;
+      }).join('');
+      catDistribution.classList.add('visible');
+      setTimeout(() => catDistList.querySelectorAll('.cat-bar-fill').forEach(b => b.style.width = b.dataset.target + '%'), 100);
+    }
 
-function renderSuggestionChips(suggestions) {
-  if (!suggestions.length) { suggestionsBar.classList.remove('visible'); return; }
-  suggestionsBar.innerHTML = suggestions.slice(0,5).map(s => `<div class="suggestion-chip">${escHtml(s)}</div>`).join('');
-  suggestionsBar.querySelectorAll('.suggestion-chip').forEach(el => {
-    el.addEventListener('click', () => { searchInput.value = el.textContent; S.query = el.textContent; clearBtn.classList.add('visible'); performSearch(); });
-  });
-  suggestionsBar.classList.add('visible');
-}
+    function renderSuggestionChips(suggestions) {
+      if (!suggestions.length) { suggestionsBar.classList.remove('visible'); return; }
+      suggestionsBar.innerHTML = suggestions.slice(0, 5).map(s => `<div class="suggestion-chip">${escHtml(s)}</div>`).join('');
+      suggestionsBar.querySelectorAll('.suggestion-chip').forEach(el => {
+        el.addEventListener('click', () => { searchInput.value = el.textContent; S.query = el.textContent; clearBtn.classList.add('visible'); performSearch(); });
+      });
+      suggestionsBar.classList.add('visible');
+    }
 
-// ── UI helpers ────────────────────────────────────────────────────────────────
-function showSkeletons() {
-  resultsSection.innerHTML = `<div class="results-grid">${Array.from({length:3}, () => `<div class="skeleton-card"><div class="skeleton-line narrow" style="margin-bottom:13px"></div><div class="skeleton-line wide"></div><div class="skeleton-line full"></div><div class="skeleton-line medium" style="margin-top:8px"></div></div>`).join('')}</div>`;
-  catDistribution.classList.remove('visible'); suggestionsBar.classList.remove('visible');
-}
-function resetUI() {
-  resultsSection.innerHTML = `<div class="empty-state"><div class="empty-icon">🔬</div><div class="empty-title">Start your search</div><div class="empty-hint">Ask anything about AI, ML, deep learning, NLP...</div></div>`;
-  thinkingPanel.classList.remove('visible'); statsBar.classList.remove('visible');
-  catDistribution.classList.remove('visible'); suggestionsBar.classList.remove('visible');
-  debounceHint.textContent = 'type 2+ words to trigger live search'; debounceHint.classList.remove('active');
-}
-function showError(msg) {
-  resultsSection.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Search failed</div><div class="empty-hint">${escHtml(msg)}</div></div>`;
-  showToast('Search error: ' + msg);
-}
-function showToast(msg, d=3000) { toast.textContent = msg; toast.classList.add('visible'); setTimeout(() => toast.classList.remove('visible'), d); }
-function escHtml(s) { if (typeof s !== 'string') return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    // ── UI helpers ────────────────────────────────────────────────────────────────
+    function showSkeletons() {
+      resultsSection.innerHTML = `<div class="results-grid">${Array.from({ length: 3 }, () => `<div class="skeleton-card"><div class="skeleton-line narrow" style="margin-bottom:13px"></div><div class="skeleton-line wide"></div><div class="skeleton-line full"></div><div class="skeleton-line medium" style="margin-top:8px"></div></div>`).join('')}</div>`;
+      catDistribution.classList.remove('visible'); suggestionsBar.classList.remove('visible');
+    }
+    function resetUI() {
+      resultsSection.innerHTML = `<div class="empty-state"><div class="empty-icon">🔬</div><div class="empty-title">Start your search</div><div class="empty-hint">Ask anything about AI, ML, deep learning, NLP...</div></div>`;
+      thinkingPanel.classList.remove('visible'); statsBar.classList.remove('visible');
+      catDistribution.classList.remove('visible'); suggestionsBar.classList.remove('visible');
+      debounceHint.textContent = 'type 2+ words to trigger live search'; debounceHint.classList.remove('active');
+    }
+    function showError(msg) {
+      resultsSection.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Search failed</div><div class="empty-hint">${escHtml(msg)}</div></div>`;
+      showToast('Search error: ' + msg);
+    }
+    function showToast(msg, d = 3000) { toast.textContent = msg; toast.classList.add('visible'); setTimeout(() => toast.classList.remove('visible'), d); }
+    function escHtml(s) { if (typeof s !== 'string') return ''; return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
-// ── About page stats ──────────────────────────────────────────────────────────
-let aboutStatsLoaded = false;
-async function loadAboutStats() {
-  if (aboutStatsLoaded) return;
-  try {
-    const [stats, cats] = await Promise.all([
-      fetch('/api/corpus/stats').then(r=>r.json()),
-      fetch('/api/corpus/categories').then(r=>r.json()),
-    ]);
-    $('aStatDocs').textContent  = stats.total_documents;
-    $('aStatCats').textContent  = stats.total_categories;
-    $('aStatWords').textContent = Math.round(stats.avg_word_count);
-    const max = cats.length ? Math.max(...cats.map(c=>c.count)) : 1;
-    $('aboutCatGrid').innerHTML = cats.map(({category,count}) => `
+    // ── About page stats ──────────────────────────────────────────────────────────
+    let aboutStatsLoaded = false;
+    async function loadAboutStats() {
+      if (aboutStatsLoaded) return;
+      try {
+        const [stats, cats] = await Promise.all([
+          fetch('/api/corpus/stats').then(r => r.json()),
+          fetch('/api/corpus/categories').then(r => r.json()),
+        ]);
+        $('aStatDocs').textContent = stats.total_documents;
+        $('aStatCats').textContent = stats.total_categories;
+        $('aStatWords').textContent = Math.round(stats.avg_word_count);
+        const max = cats.length ? Math.max(...cats.map(c => c.count)) : 1;
+        $('aboutCatGrid').innerHTML = cats.map(({ category, count }) => `
       <div class="cat-card">
         <div class="cat-card-name">${escHtml(category)}</div>
-        <div class="cat-card-bar"><div class="cat-card-bar-fill" style="width:0%" data-target="${Math.round(count/max*100)}"></div></div>
-        <div class="cat-card-count">${count} doc${count!==1?'s':''}</div>
+        <div class="cat-card-bar"><div class="cat-card-bar-fill" style="width:0%" data-target="${Math.round(count / max * 100)}"></div></div>
+        <div class="cat-card-count">${count} doc${count !== 1 ? 's' : ''}</div>
       </div>`).join('');
-    aboutStatsLoaded = true;
-    animateAboutCatBars();
-  } catch(e) { console.warn('about stats failed', e); }
-}
-function animateAboutCatBars() {
-  setTimeout(() => document.querySelectorAll('.cat-card-bar-fill').forEach(b => b.style.width = b.dataset.target + '%'), 250);
-}
+        aboutStatsLoaded = true;
+        animateAboutCatBars();
+      } catch (e) { console.warn('about stats failed', e); }
+    }
+    function animateAboutCatBars() {
+      setTimeout(() => document.querySelectorAll('.cat-card-bar-fill').forEach(b => b.style.width = b.dataset.target + '%'), 250);
+    }
 
-// ── Embedding visualization ───────────────────────────────────────────────────
-function setupEmbeddingViz() {
-  const DIMS = 55;
-  const rows = [
-    { label:'neural networks',      sim:0.91, cls:'high',   seed:42  },
-    { label:'deep learning',         sim:0.88, cls:'high',   seed:43  },
-    { label:'transformer model',     sim:0.79, cls:'high',   seed:50  },
-    { label:'image classification',  sim:0.52, cls:'medium', seed:99  },
-    { label:'drug discovery',        sim:0.24, cls:'low',    seed:200 },
-  ];
-  const qVec = seededVec(42, DIMS);
-  const container = $('embCompareRows');
-  if (!container) return;
-  container.innerHTML = `
+    // ── Embedding visualization ───────────────────────────────────────────────────
+    function setupEmbeddingViz() {
+      const DIMS = 55;
+      const rows = [
+        { label: 'neural networks', sim: 0.91, cls: 'high', seed: 42 },
+        { label: 'deep learning', sim: 0.88, cls: 'high', seed: 43 },
+        { label: 'transformer model', sim: 0.79, cls: 'high', seed: 50 },
+        { label: 'image classification', sim: 0.52, cls: 'medium', seed: 99 },
+        { label: 'drug discovery', sim: 0.24, cls: 'low', seed: 200 },
+      ];
+      const qVec = seededVec(42, DIMS);
+      const container = $('embCompareRows');
+      if (!container) return;
+      container.innerHTML = `
     <div class="emb-row" style="margin-bottom:6px">
       <div class="emb-row-label" style="color:var(--accent3);font-weight:700">Query: "neural net"</div>
       <div class="emb-dots" id="qDots"></div>
       <div class="emb-sim" style="color:var(--accent3)">query</div>
     </div>` +
-    rows.map((r,i) => `<div class="emb-row"><div class="emb-row-label">${escHtml(r.label)}</div><div class="emb-dots" id="rDots${i}"></div><div class="emb-sim ${r.cls}">${r.sim.toFixed(2)}</div></div>`).join('');
-  renderDots('qDots', qVec, 'var(--accent)');
-  rows.forEach((r,i) => {
-    const v = blendVec(qVec, seededVec(r.seed, DIMS), 1 - r.sim);
-    const c = r.sim >= 0.7 ? 'var(--green2)' : r.sim >= 0.4 ? 'var(--amber2)' : 'var(--text3)';
-    renderDots(`rDots${i}`, v, c);
-  });
-}
-function renderDots(id, vec, color) {
-  const el = $(id); if (!el) return;
-  el.innerHTML = vec.slice(0,50).map(v => {
-    const h  = Math.round(Math.abs(v) * 24);
-    const op = Math.max(0.2, Math.min(1, Math.abs(v) * 2.5));
-    return `<div class="emb-dot" style="height:${h}px;background:${color};opacity:${op}"></div>`;
-  }).join('');
-}
-function seededVec(seed, n) {
-  const a = []; let s = seed;
-  for (let i = 0; i < n; i++) { s = (s * 1664525 + 1013904223) & 0xffffffff; a.push(((s & 0xffff) / 0xffff) * 2 - 1); }
-  const norm = Math.sqrt(a.reduce((x,v)=>x+v*v,0));
-  return a.map(v=>v/norm);
-}
-function blendVec(a, b, t) {
-  const c = a.map((v,i)=>v*(1-t)+b[i]*t);
-  const n = Math.sqrt(c.reduce((x,v)=>x+v*v,0));
-  return c.map(v=>v/n);
-}
-</script>
+        rows.map((r, i) => `<div class="emb-row"><div class="emb-row-label">${escHtml(r.label)}</div><div class="emb-dots" id="rDots${i}"></div><div class="emb-sim ${r.cls}">${r.sim.toFixed(2)}</div></div>`).join('');
+      renderDots('qDots', qVec, 'var(--accent)');
+      rows.forEach((r, i) => {
+        const v = blendVec(qVec, seededVec(r.seed, DIMS), 1 - r.sim);
+        const c = r.sim >= 0.7 ? 'var(--green2)' : r.sim >= 0.4 ? 'var(--amber2)' : 'var(--text3)';
+        renderDots(`rDots${i}`, v, c);
+      });
+    }
+    function renderDots(id, vec, color) {
+      const el = $(id); if (!el) return;
+      el.innerHTML = vec.slice(0, 50).map(v => {
+        const h = Math.round(Math.abs(v) * 24);
+        const op = Math.max(0.2, Math.min(1, Math.abs(v) * 2.5));
+        return `<div class="emb-dot" style="height:${h}px;background:${color};opacity:${op}"></div>`;
+      }).join('');
+    }
+    function seededVec(seed, n) {
+      const a = []; let s = seed;
+      for (let i = 0; i < n; i++) { s = (s * 1664525 + 1013904223) & 0xffffffff; a.push(((s & 0xffff) / 0xffff) * 2 - 1); }
+      const norm = Math.sqrt(a.reduce((x, v) => x + v * v, 0));
+      return a.map(v => v / norm);
+    }
+    function blendVec(a, b, t) {
+      const c = a.map((v, i) => v * (1 - t) + b[i] * t);
+      const n = Math.sqrt(c.reduce((x, v) => x + v * v, 0));
+      return c.map(v => v / n);
+    }
+  </script>
 </body>
+
 </html>
